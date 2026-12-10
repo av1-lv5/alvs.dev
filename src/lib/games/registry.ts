@@ -83,6 +83,13 @@ export const GAMES = [
 
 export type GameId = (typeof GAMES)[number]["id"];
 
+/** Games that stay reachable by URL but are left out of the hub listing. */
+const HIDDEN_GAME_IDS: ReadonlySet<GameId> = new Set(["odd"]);
+
+export const LISTED_GAMES = GAMES.filter(
+  (game) => !HIDDEN_GAME_IDS.has(game.id),
+);
+
 export type MemoryGameId = Extract<
   (typeof GAMES)[number],
   { kind: "memory" }

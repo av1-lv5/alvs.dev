@@ -104,7 +104,6 @@ export const sitemapSections: SitemapSection[] = [
           "play",
           "memory",
           "pattern",
-          "odd one out",
           "chimp test",
           "number",
           "brain games",

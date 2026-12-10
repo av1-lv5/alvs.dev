@@ -2,7 +2,7 @@
 import PageLayout from "@layouts/PageLayout.astro";
 import { Icon } from "astro-icon/components";
 import { GAME_PARTS } from "../../components/games/game-parts";
-import { GAMES } from "../../lib/games/registry";
+import { LISTED_GAMES } from "../../lib/games/registry";
 import "../../styles/previews.css";
 ---
 
@@ -18,7 +18,7 @@ import "../../styles/previews.css";
 
   <div class="game-shelf">
     {
-      GAMES.map((game) => {
+      LISTED_GAMES.map((game) => {
         const { Preview } = GAME_PARTS[game.id];
         return (
           <a href={`/games/${game.id}/`} class="game-entry">
