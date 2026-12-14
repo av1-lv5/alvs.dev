@@ -47,4 +47,11 @@ export const podcasts: PodcastItem[] = [
     spotify: "https://open.spotify.com/show/64lpnDBikZbmPvBuezUesz",
     youtube: "https://www.youtube.com/user/purijagannadh",
   }, // Puri Jagannadh
+  {
+    itunesId: 1652151010,
+    description: "Privacy and security talk without the fearmongering.",
+    spotify: "https://open.spotify.com/show/1qjWVCYgRcZFL9c8FsLLo0",
+    website: "https://techlore.tech/podcasts/",
+    youtube: "https://www.youtube.com/@techlore",
+  }, // Techlore Talks
 ];
