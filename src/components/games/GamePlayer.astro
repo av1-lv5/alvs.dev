@@ -609,16 +609,20 @@ const noteParts = (note: string) =>
         --board-size: clamp(180px, calc(100dvh - var(--game-chrome)), 320px);
       }
     }
-    /* Puzzle boards also fit the height left above the dock. Their chrome is
-       taller than the pattern game's by the board's own readout, the settings
-       row and the welcome-back toolbar's second row. */
-    .game-player[data-game="minesweeper"],
+    /* A minefield's cell size follows the board's width, not the height left
+       above the dock: height-derived sizing leaves a phone board ~220px and
+       every cell tiny. */
+    .game-player[data-game="minesweeper"] {
+      --board-size: 100%;
+    }
+    /* Shikaku fits the height left above the dock. Its chrome is taller than
+       the pattern game's by the board's own readout, the settings row and the
+       welcome-back toolbar's second row. */
     .game-player[data-game="shikaku"] {
       --game-chrome: calc(38.5rem + env(safe-area-inset-bottom));
       --board-size: clamp(220px, calc(100vh - var(--game-chrome)), 360px);
     }
     @supports (height: 100dvh) {
-      .game-player[data-game="minesweeper"],
       .game-player[data-game="shikaku"] {
         --board-size: clamp(220px, calc(100dvh - var(--game-chrome)), 360px);
       }
@@ -632,9 +636,7 @@ const noteParts = (note: string) =>
     }
   }
   /* Short phones: tighten everything that is not the board just enough for the
-     action and the difficulty row to clear the fixed dock at 320x720. The board
-     drops to its 18px-cell floor, so the dense puzzle still scrolls rather than
-     shrinking below a usable cell. */
+     action and the difficulty row to clear the fixed dock at 320x720. */
   @media (max-width: 768px) and (max-height: 760px) {
     .sub-navigation {
       margin-top: 1rem;
@@ -661,12 +663,10 @@ const noteParts = (note: string) =>
     .game-settings {
       margin-top: 0.25rem;
     }
-    .game-player[data-game="minesweeper"],
     .game-player[data-game="shikaku"] {
       --board-size: clamp(190px, calc(100vh - var(--game-chrome)), 360px);
     }
     @supports (height: 100dvh) {
-      .game-player[data-game="minesweeper"],
       .game-player[data-game="shikaku"] {
         --board-size: clamp(190px, calc(100dvh - var(--game-chrome)), 360px);
       }

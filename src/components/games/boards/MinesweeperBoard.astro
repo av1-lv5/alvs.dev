@@ -39,20 +39,20 @@ const maxCells = Math.max(
 </div>
 
 <style>
-  /* The field scrolls sideways on narrow phones rather than shrinking a hard
-     board below a usable cell size. */
   .mine-board {
     overflow-x: auto;
     overflow-y: hidden;
-    /* Room for the focus ring, which sits outside the cell and would other-
-       wise be clipped by the scroll container. */
+    /* Room for the focus ring, which sits outside the cell and is clipped at
+       the board's edge. */
     padding: 6px;
     user-select: none;
     -webkit-user-select: none;
   }
+  /* Never a minimum track: dense boards shrink their cells rather than scroll
+     sideways. */
   .mine-grid {
     display: grid;
-    grid-template-columns: repeat(var(--mine-columns, 9), minmax(18px, 1fr));
+    grid-template-columns: repeat(var(--mine-columns, 9), minmax(0, 1fr));
     gap: var(--game-cell-gap);
   }
   .mine-cell {
