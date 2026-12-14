@@ -16,19 +16,19 @@ It isn't nostalgia for writing code, and it isn't fear about being replaced. The
 
 Before I learnt to build for the web, I only had a user's view of software.
 
-I saw a search bar. Now I see focus management, and I try `ctrl+k` or `/` before reaching for the mouse, because enough apps share the conventions that one of them usually works. I used to install whatever was recommended, then wonder why a two-year-old laptop felt slow. Now I can tell an Electron app from a native desktop one, and that tells me which of my daily tools to replace instead of which laptop to buy. If a site showed an image with no download button, I used to screenshot it. Now I open the network tab and take the file itself.
+I saw a search bar. Now I see focus management, and I try `ctrl+k` or `/` before reaching for the mouse, because enough apps share the conventions that one of them usually works. I used to install whatever was recommended, then wonder why a two-year-old laptop felt slow. Now I can tell an Electron app from a native desktop one, and that tells me which of my daily tools to replace instead of which laptop to buy. If a site showed an image with no download button, I used to screenshot it. Now I open the network tab and take the file itself when possible.
 
-None of those apps changed. What changed is my ability to read them.
+None of those apps changed. What changed is my ability to see them from a developers perspective.
 
 The example that stuck with me is security. Plenty of people think leaving a laptop unlocked for ten minutes is fine, because they think the worst case is someone snooping through their tabs. It isn't. Someone can lift the session out of that browser and sign into the account from another machine without ever knowing the password, so long as the service treats the token as the only proof of who you are. That's not snooping, that's taking the identity, and it takes less time than a coffee refill. The useful part was never the theft. It was learning how cookies, tokens, and server-side sessions fit together, because that model is what tells you when a session is worth trusting and when it isn't. No feature ticket has ever asked me for it, and it's still some of the most useful knowledge I have.
 
 ### Patterns are the point
 
-I use Supabase. Understanding Postgres is better, and not because I plan to migrate. Supabase is a product and its list of capabilities. Postgres is the model underneath it: why indexes help and when they become the problem, how transactions and isolation levels behave, why a query that looks fine takes four seconds, when a rule belongs in the database instead of the application.
+I use Supabase, but still understanding Postgres is better, and not because I plan to migrate. Supabase is a product and its list of capabilities. Postgres is the model underneath it: why indexes help and when they become the problem, how transactions and isolation levels behave, why a query that looks fine takes four seconds, when a rule belongs in the database instead of the application.
 
 The tool gives you one way. The principle gives you a vocabulary of alternatives.
 
-That's what pulls you off the standard answer. If I've seen enough patterns, I can approach a problem in a way that isn't the default, and notice when the problem itself was framed wrong. That second one matters more than a bad implementation, because a bad implementation you can fix, and a misunderstood problem you'll fix three times.
+That's what pulls you off the standard answer. If I've seen enough patterns, I can approach a problem in a way that isn't the default, and notice when the problem itself was framed wrong. That second one matters more than a bad implementation, because a bad implementation is something you can fix, and a misunderstood problem you'll fix three times.
 
 I don't think this can be outsourced. An agent will give me a conventional implementation using patterns it has seen, but if I only have its frame, I have nothing to check it against. I won't know when it's making a wrong move, and I won't know when it's making an unusually good one. Convenience erodes that ability quietly, without ever announcing it.
 
