@@ -74,19 +74,16 @@ function appendHighlighted(
 }
 
 /**
- * Builds a result <a> with title/description spans, prefixed by the
- * caller's CSS namespace ("dock" or "cmdk"). Matched title ranges render
- * as <mark> elements. Uses textContent (never innerHTML) so page copy
- * can't inject nodes. DOM helper — client only.
+ * Appends the title/description spans, prefixed by the caller's CSS
+ * namespace ("dock" or "cmdk"). Matched title ranges render as <mark>
+ * elements. Uses textContent (never innerHTML) so page copy can't inject
+ * nodes. DOM helper — client only.
  */
-export function createResultLink(
+export function appendResultCopy(
+  container: HTMLElement,
   entry: HighlightablePage,
   prefix: string,
-): HTMLAnchorElement {
-  const link = document.createElement("a");
-  link.href = entry.path;
-  link.className = `${prefix}-result-link`;
-
+) {
   const title = document.createElement("span");
   title.className = `${prefix}-result-title`;
   appendHighlighted(
@@ -100,7 +97,24 @@ export function createResultLink(
   desc.className = `${prefix}-result-desc`;
   desc.textContent = entry.description;
 
-  link.append(title, desc);
+  container.append(title, desc);
+  return { title, desc };
+}
+
+/**
+ * Builds a result <a> with title/description spans, prefixed by the
+ * caller's CSS namespace ("dock" or "cmdk"). Matched title ranges render
+ * as <mark> elements. Uses textContent (never innerHTML) so page copy
+ * can't inject nodes. DOM helper — client only.
+ */
+export function createResultLink(
+  entry: HighlightablePage,
+  prefix: string,
+): HTMLAnchorElement {
+  const link = document.createElement("a");
+  link.href = entry.path;
+  link.className = `${prefix}-result-link`;
+  appendResultCopy(link, entry, prefix);
 
   return link;
 }
@@ -505,8 +519,10 @@ export function debounce<Args extends unknown[]>(
   waitMs: number,
 ) {
   let timer: ReturnType<typeof setTimeout> | undefined;
-  return (...args: Args) => {
+  const debounced = (...args: Args) => {
     clearTimeout(timer);
     timer = setTimeout(() => fn(...args), waitMs);
   };
+  debounced.cancel = () => clearTimeout(timer);
+  return debounced;
 }

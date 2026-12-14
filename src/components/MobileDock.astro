@@ -1,6 +1,5 @@
 ---
 import { Icon } from "astro-icon/components";
-import { getSitePages, serializePageData } from "@utils/pageSearch";
 
 const pathName = Astro.url.pathname;
 
@@ -25,8 +24,6 @@ function maskForLayer(index: number, total: number) {
   }
   return `linear-gradient(to top, transparent ${start}%, black ${rampIn}%, black ${rampOut}%, transparent ${end}%)`;
 }
-
-const pages = getSitePages();
 ---
 
 <div class="dock-fade" aria-hidden="true">
@@ -138,7 +135,7 @@ const pages = getSitePages();
   ) as HTMLInputElement | null;
 
   const pages: SitePage[] = JSON.parse(
-    document.getElementById("dock-data")?.textContent || "[]",
+    document.getElementById("site-pages-data")?.textContent || "[]",
   );
 
   // Recents resolve against the searchable pages only, so every entry
@@ -361,12 +358,6 @@ const pages = getSitePages();
     if (e.persisted) collapse();
   });
 </script>
-
-<script
-  id="dock-data"
-  type="application/json"
-  set:html={serializePageData(pages)}
-/>
 
 <style>
   .dock,

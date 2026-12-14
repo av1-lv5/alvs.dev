@@ -8,6 +8,7 @@ import MobileDock from "@components/MobileDock.astro";
 import CommandPalette from "@components/CommandPalette.astro";
 import PixelStrip from "@components/PixelStrip.astro";
 import BaseHead from "@components/BaseHead.astro";
+import { getSitePages, serializePageData } from "@utils/pageSearch";
 import { Agentation } from "agentation";
 // import "@fontsource-variable/space-grotesk";
 import "@fontsource-variable/geist";
@@ -81,8 +82,19 @@ const isDev = import.meta.env.DEV;
       <slot />
     </main>
     <Footer />
-    {showNav && <MobileDock />}
-    {showNav && <CommandPalette />}
+    {
+      showNav && (
+        <>
+          <script
+            id="site-pages-data"
+            type="application/json"
+            set:html={serializePageData(getSitePages())}
+          />
+          <MobileDock />
+          <CommandPalette />
+        </>
+      )
+    }
     {isDev && <Agentation client:only="react" />}
   </body>
 </html>

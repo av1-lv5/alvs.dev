@@ -52,11 +52,14 @@ const pathName = Astro.url.pathname;
               id="cmdk-trigger"
               class="cmdk-trigger"
               aria-label="Search pages"
+              aria-haspopup="dialog"
+              aria-controls="cmdk"
+              aria-expanded="false"
             >
               <Icon name="lucide:search" size={14} />
               <span class="cmdk-keys">
                 <>
-                  <kbd>
+                  <kbd id="cmdk-mod-key">
                     <Icon name="lucide:command" size={12} />
                   </kbd>
                   <kbd>K</kbd>
@@ -130,6 +133,13 @@ const pathName = Astro.url.pathname;
 }
 
 <script>
+  // The palette chord is Cmd+K on Apple and Ctrl+K elsewhere; label the
+  // trigger with the key users actually press.
+  const modKey = document.getElementById("cmdk-mod-key");
+  if (modKey && !/Mac|iPhone|iPad|iPod/.test(navigator.platform)) {
+    modKey.textContent = "Ctrl";
+  }
+
   const menuBtn = document.getElementById("menu-btn");
   const closeBtn = document.getElementById("close-btn");
   const overlay = document.getElementById("mobile-overlay");
