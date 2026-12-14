@@ -26,10 +26,10 @@
     var(--game-control-border) 58%,
     var(--accent)
   );
-  /* Matches the site-wide focus ring, so a board cell and a page button read
-     as the same keyboard affordance. */
-  --game-focus-ring: 2px solid var(--accent);
-  --game-focus-offset: 4px;
+  /* The site-wide focus ring, so a board cell and a page button read as the
+     same keyboard affordance. */
+  --game-focus-ring: var(--focus-ring);
+  --game-focus-offset: var(--focus-ring-offset);
   --game-tap: 44px;
   --game-action-height: 48px;
 }

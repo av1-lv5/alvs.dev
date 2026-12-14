@@ -463,6 +463,13 @@ const pages = getSitePages();
     padding: 0.9rem 1rem;
     border-bottom: 1px solid var(--border-muted);
     flex-shrink: 0;
+    transition: border-color 0.15s ease;
+  }
+
+  /* The input's own ring is removed; a faint tint on the row divider marks
+     focus, matching every other field shell on the site. */
+  .cmdk-input-row:focus-within {
+    border-bottom-color: var(--focus-field-border);
   }
 
   .cmdk-search-icon {

@@ -199,10 +199,9 @@ const pages: SitePage[] = entries.map((entry) => ({
   }
 
   /* Visual match for the palette/dock input chrome. `:focus-within` keeps
-     the border on the field instead of the borderless input. */
+     the focus cue on the border instead of the borderless input. */
   .notes-search:focus-within {
-    border-color: var(--accent);
-    background: var(--bg);
+    border-color: var(--focus-field-border);
   }
 
   /* Hidden only without JS, where the list is already complete and this

@@ -1001,9 +1001,11 @@ import { Icon } from "astro-icon/components";
     touch-action: manipulation;
   }
 
+  /* The player clips its overflow, so the site ring has to sit inside the
+     canvas instead of outside it. */
   .av-runner-play:focus-visible {
-    outline: 2px solid #3b82f6;
-    outline-offset: -3px;
+    outline: var(--focus-ring) !important;
+    outline-offset: -3px !important;
   }
 
   .av-runner-top {
@@ -1079,8 +1081,8 @@ import { Icon } from "astro-icon/components";
   }
 
   .av-runner-mute:focus-visible {
-    outline: 2px solid #3b82f6;
-    outline-offset: -4px;
+    outline: var(--focus-ring) !important;
+    outline-offset: -4px !important;
     border-radius: 8px;
   }
 

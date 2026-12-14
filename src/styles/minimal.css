@@ -17,6 +17,17 @@
   --code: hsl(222, 47%, 11%);
   --pre-bg: hsl(210, 40%, 98%);
 
+  /* Focus: one subtle ring for controls, one faint tint for field shells */
+  --focus-ring-width: 1.5px;
+  --focus-ring-color: var(--accent);
+  --focus-ring-offset: 2px;
+  --focus-ring: var(--focus-ring-width) solid var(--focus-ring-color);
+  --focus-field-border: color-mix(
+    in srgb,
+    var(--accent) 45%,
+    var(--border-muted)
+  );
+
   /* Layout & Spacing */
   --header-height: 72px;
   --max-width: 48rem;
@@ -159,8 +170,8 @@ main {
 }
 
 :where(a, button, summary, [role="button"]):focus-visible {
-  outline: 2px solid var(--accent) !important;
-  outline-offset: 4px !important;
+  outline: var(--focus-ring) !important;
+  outline-offset: var(--focus-ring-offset) !important;
 }
 
 pre ::selection {

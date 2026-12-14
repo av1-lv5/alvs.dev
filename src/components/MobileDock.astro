@@ -621,6 +621,13 @@ const pages = getSitePages();
     border: 1px solid var(--border);
     border-radius: 999px;
     box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+    transition: border-color 0.15s ease;
+  }
+
+  /* Same field-focus tint as the other search inputs, applied only while
+     the search input itself has focus. */
+  .dock-bar:has(.dock-input:focus) {
+    border-color: var(--focus-field-border);
   }
 
   .dock-actions {
