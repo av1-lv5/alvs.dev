@@ -1,5 +1,6 @@
 import {
   clearPuzzleRun,
+  describePuzzleTime,
   formatPuzzleTime,
   puzzleRunStorageKey,
   readPuzzleBest,
@@ -432,13 +433,17 @@ class PuzzleGame extends HTMLElement {
   }
 
   private renderBest() {
-    element(this, "[data-best]").textContent = this.best
+    element(this, "[data-best-value]").textContent = this.best
       ? formatPuzzleTime(this.best)
       : "—";
+    element(this, "[data-best-spoken]").textContent = this.best
+      ? describePuzzleTime(this.best)
+      : "No best yet";
   }
 
   private renderTime(ms: number) {
-    element(this, "[data-time]").textContent = formatPuzzleTime(ms);
+    element(this, "[data-time-value]").textContent = formatPuzzleTime(ms);
+    element(this, "[data-time-spoken]").textContent = describePuzzleTime(ms);
   }
 
   private syncControls() {

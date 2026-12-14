@@ -56,9 +56,7 @@ class MemoryGame extends HTMLElement {
       this.storage = undefined;
     }
     this.savedBest = this.best;
-    element(this, "[data-best]").textContent = this.best
-      ? String(this.best)
-      : "—";
+    this.renderBest();
     this.updateSound();
     const context: GameContext = {
       root: this,
@@ -207,7 +205,7 @@ class MemoryGame extends HTMLElement {
         if (!saveBest(this.storage, this.bestKey, this.best))
           this.storage = undefined;
       }
-      element(this, "[data-best]").textContent = String(this.best);
+      this.renderBest();
       this.persist(true);
       this.setPhase("success");
       this.heading(record ? "New best." : "Nicely remembered.", detail);
@@ -329,6 +327,15 @@ class MemoryGame extends HTMLElement {
     )) {
       setting.disabled = phase === "watch" || phase === "recall";
     }
+  }
+
+  private renderBest() {
+    element(this, "[data-best-value]").textContent = this.best
+      ? String(this.best)
+      : "—";
+    element(this, "[data-best-spoken]").textContent = this.best
+      ? `level ${this.best}`
+      : "No best yet";
   }
 
   private updateSound() {

@@ -576,7 +576,7 @@ import { Icon } from "astro-icon/components";
     frameCount = 0;
     bufferedJumpUntil = 0;
     resultEl.textContent = "";
-    scoreEl.textContent = "0m";
+    scoreEl.textContent = "0 m";
   }
 
   function jump() {
@@ -638,7 +638,7 @@ import { Icon } from "astro-icon/components";
     const nextScore = Math.floor(distance);
     if (nextScore !== score) {
       score = nextScore;
-      scoreEl.textContent = `${score}m`;
+      scoreEl.textContent = `${score} m`;
     }
     if (frameCount > 240) hintEl.textContent = "";
 
@@ -739,7 +739,7 @@ import { Icon } from "astro-icon/components";
           storage.set("av-runner-best", String(bestScore));
         }
         resultEl.textContent = newBest ? "New best!" : "Nice run";
-        scoreEl.textContent = `${score}m · best ${bestScore}m`;
+        scoreEl.textContent = `${score} m · best ${bestScore} m`;
         hintEl.textContent = touchHint.matches
           ? "Tap to play again"
           : "Click or press Space to play again";
@@ -973,7 +973,7 @@ import { Icon } from "astro-icon/components";
 
   // Initial score display
   if (bestScore > 0) {
-    scoreEl.textContent = `best ${bestScore}m`;
+    scoreEl.textContent = `best ${bestScore} m`;
   }
 </script>
 

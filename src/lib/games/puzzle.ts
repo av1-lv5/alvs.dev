@@ -27,18 +27,36 @@ export function savePuzzleBest(
   return saveBest(storage, puzzleBestStorageKey(gameId, difficulty), time);
 }
 
-/** `m:ss`, with minutes growing past 59 rather than wrapping into hours.
- *  Under a minute the tenths matter, so the clock shows them: `0:02.5`. */
+/** Duration with its unit — 6200 → `6.2s`, 83400 → `1m 23s`, 3600000 → `1h 00m`.
+ *  The unit is not decoration: `0:06.2` reads as either 6.2 seconds or 6.2 minutes. */
 export function formatPuzzleTime(ms: number): string {
   const value = Math.max(0, Math.floor(ms));
   if (value < 60_000) {
-    // Floor to tenths, so 59.99s reads 0:59.9 and never rounds up to 1:00.
+    // Floor to tenths, so 59.99s reads 59.9s and never rounds up to 1m.
     const tenths = Math.floor(value / 100) / 10;
-    return `0:${tenths.toFixed(1).padStart(4, "0")}`;
+    return `${tenths.toFixed(1)}s`;
   }
-  const seconds = Math.floor(value / 1000);
-  const minutes = Math.floor(seconds / 60);
-  return `${minutes}:${String(seconds % 60).padStart(2, "0")}`;
+  const totalSeconds = Math.floor(value / 1000);
+  const hours = Math.floor(totalSeconds / 3600);
+  const minutes = Math.floor((totalSeconds % 3600) / 60);
+  if (hours > 0) return `${hours}h ${String(minutes).padStart(2, "0")}m`;
+  return `${minutes}m ${String(totalSeconds % 60).padStart(2, "0")}s`;
+}
+
+/** Spoken form of the same duration — 83400 → "1 minute 23 seconds". */
+export function describePuzzleTime(ms: number): string {
+  const value = Math.max(0, Math.floor(ms));
+  if (value < 60_000)
+    return `${(Math.floor(value / 100) / 10).toFixed(1)} seconds`;
+  const totalSeconds = Math.floor(value / 1000);
+  const hours = Math.floor(totalSeconds / 3600);
+  const minutes = Math.floor((totalSeconds % 3600) / 60);
+  const seconds = totalSeconds % 60;
+  const parts: string[] = [];
+  if (hours) parts.push(`${hours} ${hours === 1 ? "hour" : "hours"}`);
+  if (minutes) parts.push(`${minutes} ${minutes === 1 ? "minute" : "minutes"}`);
+  if (seconds) parts.push(`${seconds} ${seconds === 1 ? "second" : "seconds"}`);
+  return parts.join(" ");
 }
 
 /**

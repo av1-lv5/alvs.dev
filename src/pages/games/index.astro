@@ -44,9 +44,10 @@ import "../../styles/previews.css";
                   hidden
                 >
                   {game.kind === "puzzle"
-                    ? `Best · ${game.best.label}`
-                    : "Best level"}{" "}
-                  <span class="best-value" data-best-value />
+                    ? `Best · ${game.best.label} `
+                    : "Best level "}
+                  <span class="best-value" data-best-value aria-hidden="true" />
+                  <span class="sr-only" data-best-spoken />
                 </span>
               </div>
             </div>
@@ -59,6 +60,7 @@ import "../../styles/previews.css";
 
 <script>
   import {
+    describePuzzleTime,
     formatPuzzleTime,
     puzzleBestStorageKey,
   } from "../../lib/games/puzzle";
@@ -76,10 +78,16 @@ import "../../styles/previews.css";
           ? readBest(localStorage, puzzleBestStorageKey(gameId, difficulty))
           : readBest(localStorage, bestStorageKey(gameId));
         const value = entry.querySelector("[data-best-value]");
+        const spoken = entry.querySelector("[data-best-spoken]");
         if (best && value) {
           value.textContent = difficulty
             ? formatPuzzleTime(best)
             : String(best);
+          if (spoken) {
+            spoken.textContent = difficulty
+              ? describePuzzleTime(best)
+              : `level ${best}`;
+          }
           entry.hidden = false;
         }
       }
@@ -173,6 +181,16 @@ import "../../styles/previews.css";
     font: 500 0.8125rem var(--mono);
     font-variant-numeric: tabular-nums;
     color: var(--text);
+  }
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
   /* Hover has one cue only: the preview straightens. The row keeps the shared
      focus-visible ring for keyboard users. */

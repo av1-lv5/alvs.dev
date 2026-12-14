@@ -46,7 +46,14 @@ const noteParts = (note: string) =>
             isPuzzle ? (
               <div>
                 <dt>Time</dt>
-                <dd data-time>0:00.0</dd>
+                <dd data-time>
+                  <span aria-hidden="true" data-time-value>
+                    0.0s
+                  </span>
+                  <span class="visually-hidden" data-time-spoken>
+                    0.0 seconds
+                  </span>
+                </dd>
               </div>
             ) : (
               <div>
@@ -66,7 +73,10 @@ const noteParts = (note: string) =>
                 )
               }
             </dt>
-            <dd data-best>—</dd>
+            <dd data-best>
+              <span aria-hidden="true" data-best-value>—</span>
+              <span class="visually-hidden" data-best-spoken>No best yet</span>
+            </dd>
           </div>
         </dl>
         <div class="toolbar-actions">
