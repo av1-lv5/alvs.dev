@@ -27,7 +27,7 @@ const pages: SitePage[] = entries.map((entry) => ({
 }));
 ---
 
-<div class="notes-search" id="notes-search" hidden>
+<div class="notes-search" id="notes-search">
   <label class="notes-search-label" for="notes-search-input">
     Search notes
   </label>
@@ -63,7 +63,6 @@ const pages: SitePage[] = entries.map((entry) => ({
     document.getElementById("notes-search-data")?.textContent || "[]",
   );
 
-  const searchEl = document.getElementById("notes-search");
   const input = document.getElementById(
     "notes-search-input",
   ) as HTMLInputElement | null;
@@ -148,18 +147,17 @@ const pages: SitePage[] = entries.map((entry) => ({
 
   const debouncedUpdate = debounce(update, 200);
 
-  // The input ships hidden so a JS-less visit gets the full list without
-  // a control that does nothing.
-  searchEl?.removeAttribute("hidden");
-
   input?.addEventListener("input", () => debouncedUpdate());
   // WebKit's clear button on type="search" fires `search`, not always `input`.
   input?.addEventListener("search", () => debouncedUpdate());
 
-  const initialQuery = new URLSearchParams(window.location.search).get("q");
-  if (initialQuery && input) {
-    input.value = initialQuery;
-    update();
+  // The input paints before this module runs, so it may already hold typed
+  // text that `?q=` must not overwrite.
+  const initialQuery =
+    new URLSearchParams(window.location.search).get("q") ?? "";
+  if (input) {
+    if (initialQuery && !input.value) input.value = initialQuery;
+    if (input.value.trim()) update();
   }
 
   // "/" jumps to the search box, the same convention as GitHub's filter
@@ -207,10 +205,13 @@ const pages: SitePage[] = entries.map((entry) => ({
     background: var(--bg);
   }
 
-  /* The markup ships with `hidden`, and `display: flex` above would
-     otherwise win over the UA's `[hidden]` rule. */
-  .notes-search[hidden] {
-    display: none;
+  /* Hidden only without JS, where the list is already complete and this
+     control can't filter. Kept in CSS, not the `hidden` attribute, so the box
+     paints with the page instead of after the module loads. */
+  @media (scripting: none) {
+    .notes-search {
+      display: none;
+    }
   }
 
   .notes-search-label {

@@ -15,9 +15,15 @@ export const uses: UseCategory[] = [
     title: "Hardware",
     items: [
       {
+        name: "MacBook Pro (M6, 2026)",
+        description:
+          "My primary machine and the one I reach for first. Finally powerful enough for the work I do now.",
+        link: "https://www.apple.com/macbook-pro/",
+      },
+      {
         name: "MacBook Air (M1, 2020)",
         description:
-          "My only machine. Still incredibly fast and portable for everything I do.",
+          "My second machine. I mostly reach it over Tailscale, for frontend work like marketing websites and for talking to an always-on agent about audits of my existing products.",
         link: "https://www.apple.com/macbook-air/",
       },
     ],
@@ -41,11 +47,17 @@ export const uses: UseCategory[] = [
         link: "https://t3.codes/",
         history: "Herdr → Codex Desktop → OpenChamber → T3 Code",
       },
+      // {
+      //   name: "Ghostty",
+      //   description:
+      //     "Not a big terminal user, but for the little work I do on it, Ghostty fits my workflows better.",
+      //   link: "https://ghostty.org/",
+      // },
       {
-        name: "Ghostty",
+        name: "Rex",
         description:
-          "Not a big terminal user, but for the little work I do on it, Ghostty fits my workflows better.",
-        link: "https://ghostty.org/",
+          "My terminal now. It's a multiplexer that feels natural coming from herdr, and I just love the look and feel.",
+        link: "https://www.superlogical.com/rex",
       },
       {
         name: "Helium",
