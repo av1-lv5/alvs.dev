@@ -11,6 +11,21 @@ export type Changelog = {
 
 export const changelog: Changelog = {
   2026: {
+    11: {
+      title: "Games, likes, and more to read",
+      content:
+        "The games corner turned into a proper arcade this month: pairs matching, pattern and number memory, odd one out, the chimp test, minesweeper, and shikaku. You can now leave a like on notes and lab entries, and the site remembers it when you come back. Added a Mac apps page worth browsing, replaced the technical sheets on project pages with simple stack pills, and gave notes a search box with filtering and highlighted matches. The command palette and mobile dock now remember recently visited pages too. Also published Beyond building, added descriptions to notes, and expanded the AI tool history on the uses page.",
+    },
+    10: {
+      title: "Taste, time, and tidying",
+      content:
+        "Added a taste page for what I'm listening to, watching, and reading, along with a workflow journal for how the work actually gets done. The footer now tells you the time and greets you accordingly, which is a small detail I've enjoyed more than I should have. Most of the month went into quiet cleanup: better contrast and link accessibility, simpler mobile decoration, smoother navigation, and another pass on AV Runner. I also rewrote some page copy, expanded the independent work section, and tucked the music page away for now.",
+    },
+    9: {
+      title: "Now installable",
+      content:
+        "The site finally installs like an app, and once it's on your home screen the status bar follows the theme instead of doing its own thing. Search got better at typos and related terms, and pressing Enter on mobile now opens the result you meant. I refreshed the Now page, the uses list, and a few notes, added some new names to the radar, and gave shared notes their own preview images. Mobile pages also picked up a small pixel strip along the bottom, which I'm still deciding whether to call charming.",
+    },
     8: {
       title: "Mostly me talking to myself",
       content:
