@@ -20,23 +20,23 @@ export const experiences: Experience[] = [
     role: "Frontend Engineer · Building & Learning",
     period: "Sep 2025 – Present",
     summary:
-      "After 1acre, I stepped away from full-time employment to explore what it takes to build and ship complete products, beyond implementing interfaces. I'm using this time to deepen my engineering fundamentals, develop product judgment, and build things that real people use.",
+      "After 1acre, I stepped away from full-time work to explore what it takes to build and ship complete products, beyond just implementing interfaces. I'm using this time to deepen my engineering fundamentals, sharpen my product judgment, and build things people actually use.",
     points: [
       {
         label: "Orbit",
         context: "Own product",
-        text: "Building orbitbudget.com end-to-end, exploring PWAs, payments, analytics, performance, and distribution. Over 100 users so far.",
+        text: "Building orbitbudget.com end-to-end and exploring PWAs, payments, analytics, performance, and distribution. Over 100 users so far.",
         href: "/projects/orbit",
       },
       {
         label: "Modlix",
         context: "Contract",
-        text: "3-month contract with Modlix (sitezump.ai), a Framer/Webflow-style site marketplace. Led 8 interns to ship 200+ site templates.",
+        text: "Three-month contract with Modlix (sitezump.ai), a Framer/Webflow-style site marketplace. Led a team of 8 interns to ship 200+ site templates.",
       },
       {
         label: "Custom ERP",
         context: "Client project",
-        text: "Currently developing custom ERP software for a friend in the granite industry, working through real business requirements and workflows.",
+        text: "Currently developing custom ERP software for the granite industry, working through real business requirements and workflows.",
       },
       {
         label: "Engineering & AI workflows",
@@ -52,20 +52,20 @@ export const experiences: Experience[] = [
     points: [
       {
         label: "Codebase revamp",
-        text: "Migrated off a closed-source UI library sitting in an ex-employee's personal npm account to Tailwind CSS + shadcn/ui, upgraded to App Router, and added TypeScript, and React Query.",
+        text: "Migrated away from a closed-source UI library hosted on an ex-employee's personal npm account to Tailwind CSS + shadcn/ui, upgraded to the App Router, and added TypeScript and React Query. Introduced shared structure and systems across the codebase to improve DX and support agentic development.",
       },
       {
         label: "Payments",
-        text: "Replaced Razorpay payment buttons with a standard checkout flow. Added analytics and backend visibility into payment events.",
+        text: "Replaced Razorpay payment buttons with a standard checkout flow. Added analytics and backend visibility for payment events.",
       },
       {
         label: "GIS & maps",
-        text: "Rendered 10,000+ dynamic map markers as GeoJSON-driven Mapbox symbol layers with cached sprite icons instead of DOM nodes, keeping mobile usable. Built the internal CMS and Mapbox pipeline behind it.",
+        text: "Rendered 10,000+ dynamic map markers as GeoJSON-driven Mapbox symbol layers with cached sprite icons instead of DOM nodes, keeping the map usable on mobile. Built the internal CMS and Mapbox pipeline behind it.",
         href: "/notes/we-stopped-rendering-markers-as-dom-nodes",
       },
       {
         label: "Sole frontend owner",
-        text: "Owned frontend architecture. Grew the team from solo: mentored a junior dev, set up git branching and PR review workflows, and handed off to a senior engineer 3 months before leaving.",
+        text: "Owned frontend architecture and grew the team from solo: mentored a junior developer, set up Git branching and PR review workflows, and handed off to a senior engineer three months before leaving.",
       },
     ],
   },
@@ -81,11 +81,11 @@ export const experiences: Experience[] = [
       },
       {
         label: "Full cycle",
-        text: "From vague ideas to design, build, and launch.",
+        text: "Took projects from vague ideas to design, build, and launch.",
       },
       {
         label: "Mentoring",
-        text: "Guided newer devs on projects and problem-solving.",
+        text: "Guided newer developers through projects and problem-solving.",
       },
     ],
   },
@@ -97,7 +97,7 @@ export const experiences: Experience[] = [
     points: [
       {
         label: "Initial days of coding",
-        text: "Simple static sites with lead capture forms for small businesses.",
+        text: "Built simple static sites with lead capture forms for small businesses.",
       },
     ],
   },
