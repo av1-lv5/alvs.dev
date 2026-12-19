@@ -160,7 +160,7 @@ import { commandSocials } from "@data/commandSocials";
   const socialLinks: CommandSocial[] = commandSocials.map((social) => ({
     title: social.label,
     path: social.href,
-    description: social.description,
+    description: "",
     category: "Socials",
     keywords: social.keywords,
     social: social.id,
@@ -216,15 +216,14 @@ import { commandSocials } from "@data/commandSocials";
     icon: SVGSVGElement | undefined,
   ) {
     const title = link.querySelector(".cmdk-result-title");
-    const description = link.querySelector(".cmdk-result-desc");
-    if (!icon || !title || !description) return;
+    if (!icon || !title) return;
     icon.classList.remove("sun-icon", "moon-icon", "system-icon");
     icon.classList.add("cmdk-action-icon");
     icon.setAttribute("aria-hidden", "true");
     icon.setAttribute("focusable", "false");
     const copy = document.createElement("span");
     copy.className = "cmdk-action-copy";
-    copy.append(title, description);
+    copy.append(title);
     link.replaceChildren(copy, icon);
   }
 
@@ -234,8 +233,7 @@ import { commandSocials } from "@data/commandSocials";
     externalIcon: SVGSVGElement | undefined,
   ) {
     const title = link.querySelector(".cmdk-result-title");
-    const description = link.querySelector(".cmdk-result-desc");
-    if (!icon || !externalIcon || !title || !description) return;
+    if (!icon || !externalIcon || !title) return;
     icon.classList.add("cmdk-action-icon");
     icon.setAttribute("aria-hidden", "true");
     icon.setAttribute("focusable", "false");
@@ -244,7 +242,7 @@ import { commandSocials } from "@data/commandSocials";
     externalIcon.setAttribute("focusable", "false");
     const copy = document.createElement("span");
     copy.className = "cmdk-action-copy";
-    copy.append(title, description);
+    copy.append(title);
     link.replaceChildren(copy, icon, externalIcon);
   }
 
@@ -345,6 +343,7 @@ import { commandSocials } from "@data/commandSocials";
     if ("social" in entry) {
       link.dataset.social = entry.social;
       link.classList.add("cmdk-result-link--action");
+      link.querySelector(".cmdk-result-desc")?.remove();
       if (entry.external) {
         link.classList.add("cmdk-result-link--external");
         applyExternalLayout(

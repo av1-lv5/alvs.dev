@@ -8,7 +8,6 @@ export type CommandSocialIcon =
 export interface CommandSocial {
   id: CommandSocialId;
   label: string;
-  description: string;
   href: string;
   keywords: string[];
   icon: CommandSocialIcon;
@@ -19,7 +18,6 @@ export const commandSocials: CommandSocial[] = [
   {
     id: "github",
     label: "GitHub",
-    description: "Open my GitHub profile.",
     href: `https://github.com/${socials.githubUsername}`,
     keywords: ["socials", "social", "github", "git", "code", "profile"],
     icon: "simple-icons:github",
@@ -28,7 +26,6 @@ export const commandSocials: CommandSocial[] = [
   {
     id: "linkedin",
     label: "LinkedIn",
-    description: "Open my LinkedIn profile.",
     href: socials.linkedin,
     keywords: ["socials", "social", "linkedin", "work", "career", "profile"],
     icon: "simple-icons:linkedin",
@@ -37,7 +34,6 @@ export const commandSocials: CommandSocial[] = [
   {
     id: "mastodon",
     label: "Mastodon",
-    description: "Open my Mastodon profile.",
     href: socials.mastodon,
     keywords: [
       "socials",
