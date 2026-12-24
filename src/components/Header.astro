@@ -12,6 +12,7 @@ import { Icon } from "astro-icon/components";
 import ThemeToggle from "./ThemeToggle.astro";
 import Tooltip from "./Tooltip.astro";
 import SantaHat from "./SantaHat.astro"; // [WINTER SEASON]
+import HeaderLights from "./HeaderLights.astro"; // [WINTER SEASON]
 import CubeLogo from "./CubeLogo.astro";
 // data
 import { socials, rootNav } from "@constants/index";
@@ -83,6 +84,10 @@ const pathName = Astro.url.pathname;
       )
     }
   </div>
+  {
+    /* [WINTER SEASON] String lights hanging from the header border; comment out off-season. */
+  }
+  <HeaderLights />
 </header>
 
 <!-- Mobile navigation -->
