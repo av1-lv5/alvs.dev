@@ -1,6 +1,7 @@
 ---
 import { Icon } from "astro-icon/components";
 import SantaHat from "./SantaHat.astro"; // [WINTER SEASON]
+import CubeLogo from "./CubeLogo.astro";
 
 const pathName = Astro.url.pathname;
 
@@ -60,7 +61,7 @@ function maskForLayer(index: number, total: number) {
       aria-label="Home"
     >
       <span class="dock-logo-wrap">
-        <img src="/favicon.svg" alt="" class="dock-logo-img" />
+        <CubeLogo class="dock-logo-img" />
         <!-- [WINTER SEASON] Santa cap on the dock cube; comment out off-season. -->
         <span class="dock-logo-hat" aria-hidden="true"><SantaHat /></span>
       </span>

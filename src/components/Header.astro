@@ -12,6 +12,7 @@ import { Icon } from "astro-icon/components";
 import ThemeToggle from "./ThemeToggle.astro";
 import Tooltip from "./Tooltip.astro";
 import SantaHat from "./SantaHat.astro"; // [WINTER SEASON]
+import CubeLogo from "./CubeLogo.astro";
 // data
 import { socials, rootNav } from "@constants/index";
 
@@ -24,7 +25,7 @@ const pathName = Astro.url.pathname;
       showNav && (
         <a href="/" class="logo-link no-select">
           <span class="logo-mark">
-            <img src="/favicon.svg" alt="Logo" class="logo" />
+            <CubeLogo class="logo" label="Logo" />
             {/* [WINTER SEASON] Santa cap on the cube; comment out off-season. */}
             <span class="logo-hat" aria-hidden="true">
               <SantaHat />
