@@ -11,6 +11,7 @@ const { title, showNav } = Astro.props;
 import { Icon } from "astro-icon/components";
 import ThemeToggle from "./ThemeToggle.astro";
 import Tooltip from "./Tooltip.astro";
+import SantaHat from "./SantaHat.astro"; // [WINTER SEASON]
 // data
 import { socials, rootNav } from "@constants/index";
 
@@ -22,7 +23,13 @@ const pathName = Astro.url.pathname;
     {
       showNav && (
         <a href="/" class="logo-link no-select">
-          <img src="/favicon.svg" alt="Logo" class="logo" />
+          <span class="logo-mark">
+            <img src="/favicon.svg" alt="Logo" class="logo" />
+            {/* [WINTER SEASON] Santa cap on the cube; comment out off-season. */}
+            <span class="logo-hat" aria-hidden="true">
+              <SantaHat />
+            </span>
+          </span>
         </a>
       )
     }
@@ -182,6 +189,29 @@ const pathName = Astro.url.pathname;
     display: flex;
     align-items: center;
     transition: opacity 0.2s ease;
+  }
+
+  .logo-mark {
+    position: relative;
+    display: flex;
+  }
+
+  /* [WINTER SEASON] Santa cap on the cube; comment out these rules off-season. */
+  /* Sized and raised so the brim sits above the "Av" on the cube's top face. */
+  .logo-hat {
+    display: none;
+    position: absolute;
+    top: -11px;
+    left: 50%;
+    width: 18px;
+    transform: translateX(-52%) rotate(-6deg);
+    transform-origin: 50% 100%;
+    pointer-events: none;
+    filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.18));
+  }
+
+  :global(html[data-season="winter"]) .logo-hat {
+    display: block;
   }
 
   @media (hover: hover) and (pointer: fine) {

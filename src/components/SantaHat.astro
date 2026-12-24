@@ -1,0 +1,49 @@
+---
+// [WINTER SEASON] Small Santa cap topper for the cube logos; visibility and
+// placement live in Header.astro / MobileDock.astro. Comment out off-season
+// (see checklist in src/layouts/Layout.astro).
+type Props = {
+  class?: string;
+};
+const { class: className } = Astro.props;
+---
+
+<svg
+  class:list={["santa-hat", className]}
+  viewBox="0 0 26 24"
+  width="26"
+  height="24"
+  aria-hidden="true"
+  focusable="false"
+>
+  <path
+    d="M4 18C5.5 12 11 6.5 20.5 4.5C16.5 8.5 16.5 13.5 20 18Z"
+    fill="#d93a3a"
+    stroke="#9f1f25"
+    stroke-width="1"
+    stroke-linejoin="round"></path>
+  <path
+    d="M7 17C9.5 12.5 13.5 8.5 18.5 6C15.5 10 15 14 17.5 17Z"
+    fill="#b3232b"
+    opacity="0.45"></path>
+  <circle cx="21.3" cy="4.7" r="3" fill="#fff" stroke="#94a3b8" stroke-width="1"
+  ></circle>
+  <rect
+    x="1.5"
+    y="16.5"
+    width="22"
+    height="5.5"
+    rx="2.75"
+    fill="#fff"
+    stroke="#94a3b8"
+    stroke-width="1"></rect>
+</svg>
+
+<style>
+  .santa-hat {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+</style>

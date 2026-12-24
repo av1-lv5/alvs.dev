@@ -1,5 +1,6 @@
 ---
 import { Icon } from "astro-icon/components";
+import SantaHat from "./SantaHat.astro"; // [WINTER SEASON]
 
 const pathName = Astro.url.pathname;
 
@@ -58,7 +59,11 @@ function maskForLayer(index: number, total: number) {
       data-role="collapsed"
       aria-label="Home"
     >
-      <img src="/favicon.svg" alt="" class="dock-logo-img" />
+      <span class="dock-logo-wrap">
+        <img src="/favicon.svg" alt="" class="dock-logo-img" />
+        <!-- [WINTER SEASON] Santa cap on the dock cube; comment out off-season. -->
+        <span class="dock-logo-hat" aria-hidden="true"><SantaHat /></span>
+      </span>
     </a>
 
     <div class="dock-actions" data-role="collapsed">
@@ -659,6 +664,29 @@ function maskForLayer(index: number, total: number) {
     width: 24px;
     border: none;
     border-radius: 6px;
+  }
+
+  .dock-logo-wrap {
+    position: relative;
+    display: flex;
+  }
+
+  /* [WINTER SEASON] Dock cube cap; comment out these rules off-season. */
+  /* Small enough that the brim leaves the cube's "Av" readable. */
+  .dock-logo-hat {
+    display: none;
+    position: absolute;
+    top: -9px;
+    left: 50%;
+    width: 14px;
+    transform: translateX(-52%) rotate(-6deg);
+    transform-origin: 50% 100%;
+    pointer-events: none;
+    filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.18));
+  }
+
+  :global(html[data-season="winter"]) .dock-logo-hat {
+    display: block;
   }
 
   [data-role="expanded"] {

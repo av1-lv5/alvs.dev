@@ -1,9 +1,14 @@
 ---
 import { socials } from "@constants/index";
 import AvRunner from "@components/AvRunner.astro";
+import FooterSnow from "@components/FooterSnow.astro"; // [WINTER SEASON]
 ---
 
 <footer aria-label="footer">
+  {
+    /* [WINTER SEASON] Footer snowbank + snowman lives in FooterSnow.astro; comment out off-season (see Layout.astro checklist). */
+  }
+  <FooterSnow />
   <p class="footer-greeting">Hope you're having a lovely day.</p>
   <div class="footer-container">
     <div class="footer-left">
@@ -69,6 +74,10 @@ import AvRunner from "@components/AvRunner.astro";
 </script>
 
 <style>
+  footer {
+    position: relative;
+  }
+
   .footer-greeting {
     margin: 0;
     color: var(--text-light);

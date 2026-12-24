@@ -17,6 +17,13 @@
   --code: hsl(222, 47%, 11%);
   --pre-bg: hsl(210, 40%, 98%);
 
+  /* [WINTER SEASON] Off-season snow tokens (all three theme blocks); comment
+     out with the rest of the decor. Checklist: src/layouts/Layout.astro. */
+  --snow: hsl(214, 48%, 62%);
+  --snow-soft: hsl(214, 46%, 88%);
+  --snow-base: hsl(214, 44%, 80%);
+  --snow-cap: hsl(210, 55%, 97%);
+
   /* Focus: one subtle ring for controls, one faint tint for field shells */
   --focus-ring-width: 1.5px;
   --focus-ring-color: var(--accent);
@@ -64,6 +71,11 @@
   --link-visited: hsl(255, 92%, 78%);
   --code: hsl(210, 40%, 96%);
   --pre-bg: hsl(221, 39%, 11%);
+  /* [WINTER SEASON] */
+  --snow: hsl(210, 36%, 92%);
+  --snow-soft: hsl(214, 28%, 80%);
+  --snow-base: hsl(214, 26%, 72%);
+  --snow-cap: hsl(210, 45%, 95%);
 }
 
 :root[data-theme="light"] {
@@ -88,6 +100,11 @@
     --link-visited: hsl(255, 92%, 78%);
     --code: hsl(210, 40%, 96%);
     --pre-bg: hsl(221, 39%, 11%);
+    /* [WINTER SEASON] */
+    --snow: hsl(210, 36%, 92%);
+    --snow-soft: hsl(214, 28%, 80%);
+    --snow-base: hsl(214, 26%, 72%);
+    --snow-cap: hsl(210, 45%, 95%);
   }
 }
 

@@ -1,4 +1,23 @@
 ---
+// ─────────────────────────────────────────────────────────────────────────────
+// [WINTER SEASON] Seasonal snow is active Dec 1 – Jan 1 (local time).
+//
+// AI AGENTS: when shipping outside the holiday window (roughly Feb–Oct),
+// comment out every block tagged [WINTER SEASON] so the decor does not ship:
+//   - this file: SeasonalSnow import, the "Winter season" inline script,
+//     and <SeasonalSnow />
+//   - src/components/Header.astro + MobileDock.astro: SantaHat import, hat
+//     markup, .logo-hat / .dock-logo-hat CSS and the winter display rules
+//   - src/components/FooterSnow.astro: the whole snowbank + snowman component
+//     (and its import/render in src/components/Footer.astro)
+//   - src/styles/minimal.css: the --snow, --snow-soft, --snow-base, --snow-cap
+//     tokens in all three theme blocks
+//   - src/components/SeasonalSnow.astro, src/scripts/seasonal.ts,
+//     src/utils/season.ts, src/components/SantaHat.astro
+// Around mid-November (before Dec 1) uncomment every tagged block again.
+// The runtime date check only switches the decor on inside the window;
+// commenting the blocks out is what keeps it out of an off-season build.
+// ─────────────────────────────────────────────────────────────────────────────
 // This is the base layout designed for differen pages
 
 // components
@@ -7,6 +26,7 @@ import Footer from "@components/Footer.astro";
 import MobileDock from "@components/MobileDock.astro";
 import CommandPalette from "@components/CommandPalette.astro";
 import PixelStrip from "@components/PixelStrip.astro";
+import SeasonalSnow from "@components/SeasonalSnow.astro"; // [WINTER SEASON]
 import BaseHead from "@components/BaseHead.astro";
 import { getSitePages, serializePageData } from "@utils/pageSearch";
 import { Agentation } from "agentation";
@@ -69,6 +89,19 @@ const isDev = import.meta.env.DEV;
       })();
     </script>
 
+    <!-- [WINTER SEASON] Set before paint so decorations don't flash; comment out off-season. -->
+    <script is:inline>
+      (function () {
+        try {
+          var now = new Date();
+          var month = now.getMonth();
+          if (month === 11 || (month === 0 && now.getDate() === 1)) {
+            document.documentElement.setAttribute("data-season", "winter");
+          }
+        } catch (e) {}
+      })();
+    </script>
+
     <script is:inline>
       if ("serviceWorker" in navigator) {
         navigator.serviceWorker.register("/sw.js");
@@ -82,6 +115,8 @@ const isDev = import.meta.env.DEV;
       <slot />
     </main>
     <Footer />
+    {/* [WINTER SEASON] Full-screen snowfall; comment out off-season. */}
+    <SeasonalSnow />
     {
       showNav && (
         <>

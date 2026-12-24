@@ -1,0 +1,264 @@
+---
+// [WINTER SEASON] Footer snowbank + snowman. Comment out its import/render in
+// Footer.astro off-season and uncomment again before Dec 1.
+// Full checklist: src/layouts/Layout.astro.
+// Uneven snowbank profile along the footer's top border. The lobes are
+// deliberately irregular so the settled snow reads as a soft drift rather
+// than a flat strip.
+const snowPoints = [
+  [0, 24],
+  [26, 22],
+  [54, 23],
+  [86, 19],
+  [118, 17],
+  [148, 21],
+  [184, 23],
+  [222, 19],
+  [258, 16],
+  [296, 18],
+  [332, 22],
+  [368, 21],
+  [404, 16],
+  [440, 15],
+  [480, 19],
+  [514, 23],
+  [552, 19],
+  [590, 18],
+  [626, 21],
+  [660, 23],
+  [696, 19],
+  [734, 18],
+  [768, 21],
+];
+
+function snowbankPath(points: number[][]) {
+  const n = points.length;
+  let d = `M${points[0][0]} ${points[0][1]}`;
+  for (let i = 1; i < n - 1; i++) {
+    const [cx, cy] = points[i];
+    const [nx, ny] = points[i + 1];
+    d += ` Q${cx} ${cy} ${((cx + nx) / 2).toFixed(1)} ${((cy + ny) / 2).toFixed(1)}`;
+  }
+  d += ` L${points[n - 1][0]} ${points[n - 1][1]} L768 30 L0 30 Z`;
+  return d;
+}
+
+const snowbankD = snowbankPath(snowPoints);
+---
+
+<div class="footer-snow" aria-hidden="true">
+  <svg
+    class="snowbank"
+    viewBox="0 0 768 30"
+    preserveAspectRatio="none"
+    focusable="false"
+    data-snowbank-points={JSON.stringify(snowPoints)}
+  >
+    <defs>
+      <linearGradient
+        id="snowbank-fill"
+        gradientUnits="userSpaceOnUse"
+        x1="0"
+        y1="0"
+        x2="0"
+        y2="30"
+      >
+        <stop offset="0" class="snowbank-stop-top"></stop>
+        <stop offset="0.55" class="snowbank-stop-mid"></stop>
+        <stop offset="1" class="snowbank-stop-base"></stop>
+      </linearGradient>
+    </defs>
+    <path class="snowbank-path" d={snowbankD}></path>
+  </svg>
+  <span class="footer-snowman">
+    <svg viewBox="0 -1 52 50" width="46" height="44" focusable="false">
+      <defs>
+        <linearGradient id="snowman-body" x1="0" y1="0" x2="0.12" y2="1">
+          <stop offset="0" stop-color="#ffffff"></stop>
+          <stop offset="0.55" stop-color="#f1f8ff"></stop>
+          <stop offset="1" stop-color="#cddff4"></stop>
+        </linearGradient>
+        <linearGradient id="snowman-hat" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#3f4d64"></stop>
+          <stop offset="1" stop-color="#2c384b"></stop>
+        </linearGradient>
+      </defs>
+      <g
+        fill="none"
+        stroke="#8d6e52"
+        stroke-width="1.35"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        opacity="0.9"
+      >
+        <path d="M17.6 25C14.4 22.7 11.6 21.2 8.2 19.8"></path>
+        <path d="M12.2 21.6C11 23 10.2 24.2 9.6 25.7"></path>
+        <path d="M34.2 24.8C37.5 22.6 40.6 21.3 44.4 20.2"></path>
+        <path d="M39.8 21.8C41.2 23.3 42.2 24.5 42.7 26"></path>
+      </g>
+      <path
+        d="M25.6 26.8C31.5 26.5 36.1 29.6 37.9 33.8C39.4 37.2 38.6 41.2 36.3 44C34.2 46.6 31 47.8 27.6 47.9C23.8 48 20.2 46.9 17.5 44.1C14.6 41.2 13.4 37.2 14.8 33.4C16.2 29.7 20.4 27 25.6 26.8Z"
+        fill="url(#snowman-body)"
+        stroke="#a3bcd9"
+        stroke-opacity="0.55"
+        stroke-width="0.7"></path>
+      <path
+        d="M16.9 41.3C19.5 44.6 22.9 46 27 45.9C31.4 45.8 35 44.3 37.3 41.1C36.2 44.7 32.5 47.4 27.4 47.5C22.2 47.6 18.2 45.2 16.9 41.3Z"
+        fill="#abc5e4"
+        opacity="0.42"></path>
+      <path
+        d="M25.9 18.2C29.7 17.9 32.8 20 34.1 23.2C35.2 26.2 34.2 29.5 31.9 31.5C29.8 33.3 26.6 33.5 23.9 32.8C20.6 32 18 29.4 17.6 26.1C17.2 22.8 19.2 19.8 22.3 18.7C23.5 18.3 24.7 18.2 25.9 18.2Z"
+        fill="url(#snowman-body)"
+        stroke="#a3bcd9"
+        stroke-opacity="0.55"
+        stroke-width="0.7"></path>
+      <path
+        d="M19.2 27.6C20.4 30.2 22.6 31.9 25.6 32.3C28.7 32.7 31.5 31.7 33.3 29.7C32.7 31.9 30.4 33.5 27 33.6C23.4 33.7 20.4 31.8 19.2 27.6Z"
+        fill="#abc5e4"
+        opacity="0.35"></path>
+      <path
+        d="M26.2 7.8C29.6 7.7 32.2 9.9 32.8 13.1C33.3 16.2 31.5 19.1 28.6 20.1C25.8 21 22.4 20.2 20.6 17.9C19 15.8 19 12.8 20.3 10.6C21.6 8.7 23.8 7.9 26.2 7.8Z"
+        fill="url(#snowman-body)"
+        stroke="#a3bcd9"
+        stroke-opacity="0.55"
+        stroke-width="0.7"></path>
+      <path
+        d="M21.4 22.6C22.5 22.9 23.7 23.1 24.9 23.2C24.8 25.6 24.3 28.1 23.2 30.8C22.4 30.9 21.4 30.7 20.6 30.2C21.3 27.9 21.6 25.4 21.4 22.6Z"
+        fill="#c22f34"></path>
+      <path
+        d="M19.4 19.6C22.6 21.8 28.8 22.1 32.6 19.9C33.4 20.6 33.5 21.8 33.1 22.8C29.5 24.8 23.1 24.7 19.6 22.7C19.1 21.7 19.1 20.5 19.4 19.6Z"
+        fill="#d93a3a"></path>
+      <g fill="#415166" opacity="0.9">
+        <ellipse cx="26.4" cy="26.7" rx="0.9" ry="1"></ellipse>
+        <ellipse cx="26.7" cy="30.8" rx="0.85" ry="0.95"></ellipse>
+        <ellipse cx="26.2" cy="35.4" rx="0.95" ry="1"></ellipse>
+        <ellipse cx="26.6" cy="39.8" rx="0.8" ry="0.85"></ellipse>
+      </g>
+      <circle cx="23.9" cy="12.7" r="1" fill="#2f3a4a"></circle>
+      <circle cx="28.2" cy="12.6" r="0.9" fill="#2f3a4a"></circle>
+      <ellipse
+        cx="22.3"
+        cy="15.2"
+        rx="1.25"
+        ry="0.8"
+        fill="#f2a0a0"
+        opacity="0.45"></ellipse>
+      <ellipse
+        cx="30.2"
+        cy="15.1"
+        rx="1.15"
+        ry="0.75"
+        fill="#f2a0a0"
+        opacity="0.45"></ellipse>
+      <path
+        d="M27.2 14.2C29.4 14.2 31.4 15.1 33.2 16.1C31.3 16.7 29.3 17.1 27.2 17.2C26.9 16.2 26.9 15.2 27.2 14.2Z"
+        fill="#f28b3c"
+        stroke="#c66a20"
+        stroke-opacity="0.65"
+        stroke-width="0.45"
+        stroke-linejoin="round"></path>
+      <g transform="rotate(-6 26 8)">
+        <path
+          d="M18.4 6.6C21.4 6.1 30.4 6.1 33.6 6.8C34.4 7.1 34.5 8.5 33.5 8.8C30.5 9.3 21.5 9.3 18.5 8.7C17.6 8.4 17.6 7 18.4 6.6Z"
+          fill="url(#snowman-hat)"
+          stroke="#9db2cb"
+          stroke-opacity="0.5"
+          stroke-width="0.55"></path>
+        <path
+          d="M21.4 6.7C21.4 5 21.3 3 21.8 2C22.1 1.4 23.1 1.2 24 1.1C26.4 1 28.6 1.1 30.1 1.4C30.9 1.6 31.3 2.3 31.2 3.1C31.1 4.4 31 5.6 30.9 6.7Z"
+          fill="url(#snowman-hat)"
+          stroke="#9db2cb"
+          stroke-opacity="0.5"
+          stroke-width="0.55"></path>
+        <path
+          d="M21.5 4.9C24 5.4 28.6 5.4 31 5C31.1 5.7 31 6.4 30.9 7L21.4 6.8C21.3 6.2 21.4 5.5 21.5 4.9Z"
+          fill="#d93a3a"
+          opacity="0.92"></path>
+        <path
+          d="M21.3 2C21.6 1 22.8 0.3 24.6 0.2C26.8 0 29 0.5 30.7 1.2C31.7 1.6 31.7 2.5 30.8 2.9C29.2 3.5 27 3.6 25 3.4C23.4 3.3 22.1 2.9 21.3 2Z"
+          fill="#f8fbff"
+          stroke="#b3c8e2"
+          stroke-width="0.45"></path>
+      </g>
+    </svg>
+  </span>
+  <span class="snowman-drift"></span>
+</div>
+
+<style>
+  .footer-snow {
+    display: none;
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 0;
+    pointer-events: none;
+  }
+
+  :global(html[data-season="winter"]) .footer-snow {
+    display: block;
+  }
+
+  .snowbank {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: 100%;
+    height: 24px;
+    display: block;
+    overflow: visible;
+  }
+
+  .snowbank-stop-top {
+    stop-color: var(--snow-cap);
+  }
+
+  .snowbank-stop-mid {
+    stop-color: var(--snow-soft);
+  }
+
+  .snowbank-stop-base {
+    stop-color: var(--snow-base);
+  }
+
+  .snowbank-path {
+    fill: url(#snowbank-fill);
+    stroke: var(--snow);
+    stroke-opacity: 0.3;
+    stroke-width: 0.8;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .footer-snowman {
+    position: absolute;
+    right: 2%;
+    bottom: 5px;
+    width: 46px;
+    line-height: 0;
+    filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.16));
+  }
+
+  .footer-snowman svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+
+  .snowman-drift {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    width: 74px;
+    height: 13px;
+    border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+    /* Matches the snowbank gradient at this height so the base blends in. */
+    background: linear-gradient(
+      to bottom,
+      color-mix(in srgb, var(--snow-cap) 18%, var(--snow-soft)),
+      var(--snow-soft) 45%,
+      var(--snow-base)
+    );
+  }
+</style>

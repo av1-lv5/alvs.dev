@@ -1,0 +1,27 @@
+---
+// [WINTER SEASON] Slight full-screen snowfall, rendered by Layout.astro only
+// for Dec 1 – Jan 1. Comment out its [WINTER SEASON] blocks off-season and
+// uncomment before Dec 1; checklist lives at the top of src/layouts/Layout.astro.
+// The date check runs at runtime so a build made in November still switches
+// on in December.
+---
+
+<canvas id="seasonal-snow" class="seasonal-snow" aria-hidden="true" hidden
+></canvas>
+
+<script>
+  import { initSeasonalSnow } from "../scripts/seasonal";
+
+  initSeasonalSnow();
+</script>
+
+<style>
+  .seasonal-snow {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 900;
+    pointer-events: none;
+  }
+</style>
