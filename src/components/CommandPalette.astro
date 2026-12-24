@@ -243,7 +243,7 @@ import { commandSocials } from "@data/commandSocials";
     const copy = document.createElement("span");
     copy.className = "cmdk-action-copy";
     copy.append(title);
-    link.replaceChildren(copy, icon, externalIcon);
+    link.replaceChildren(copy, externalIcon, icon);
   }
 
   async function copyEmail(
@@ -646,10 +646,6 @@ import { commandSocials } from "@data/commandSocials";
     .cmdk-scrim {
       transition: none;
     }
-
-    :global(.cmdk-external-icon) {
-      transition: none;
-    }
   }
 
   /* Complement of MobileDock's `max-width: 768px`. A fractional value
@@ -847,6 +843,15 @@ import { commandSocials } from "@data/commandSocials";
 
   :global(.cmdk-result-link--external) {
     justify-content: flex-start;
+    gap: 0.35rem;
+  }
+
+  :global(.cmdk-result-link--external .cmdk-action-copy) {
+    flex: 0 1 auto;
+  }
+
+  :global(.cmdk-result-link--external .cmdk-action-icon) {
+    margin-left: auto;
   }
 
   :global(.cmdk-action-copy) {
@@ -862,14 +867,11 @@ import { commandSocials } from "@data/commandSocials";
     width: 14px;
     height: 14px;
     color: var(--text-light);
-    transition:
-      color 0.15s ease,
-      transform 0.15s ease;
+    transition: color 0.15s ease;
   }
 
   :global(.cmdk-result-link.is-active .cmdk-external-icon) {
     color: var(--accent);
-    transform: translate(1px, -1px);
   }
 
   :global(.cmdk-result-link.is-active) {
