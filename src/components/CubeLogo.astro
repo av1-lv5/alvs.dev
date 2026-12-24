@@ -4,12 +4,14 @@
 interface Props {
   class?: string;
   label?: string;
+  [key: string]: unknown;
 }
 
-const { class: className, label } = Astro.props;
+const { class: className, label, ...rest } = Astro.props;
 ---
 
 <svg
+  {...rest}
   class={className}
   xmlns="http://www.w3.org/2000/svg"
   viewBox="3 1 26 26"
@@ -47,6 +49,7 @@ const { class: className, label } = Astro.props;
       fill="white"
       text-anchor="middle"
       dominant-baseline="middle"
-      transform="scale(1, 0.5)">Av</text>
+      transform="scale(1, 0.5)">Av</text
+    >
   </g>
 </svg>
