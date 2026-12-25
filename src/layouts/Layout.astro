@@ -16,9 +16,25 @@
 //     tokens in all three theme blocks
 //   - src/components/SeasonalSnow.astro, src/scripts/seasonal.ts,
 //     src/utils/season.ts, src/components/SantaHat.astro
+//   - New Year is not part of winter: see its own [NEW YEAR] block below.
 // Around mid-November (before Dec 1) uncomment every tagged block again.
 // The runtime date check only switches the decor on inside the window;
 // commenting the blocks out is what keeps it out of an off-season build.
+// ─────────────────────────────────────────────────────────────────────────────
+// [NEW YEAR] The New Year countdown, midnight show and Jan 1 greeting are active
+// Dec 31 6 PM to Jan 1 6 PM (visitor's local time). Outside that, the runtime check hides them.
+//
+// AI AGENTS: on ANY change made after Jan 1 6 PM, check the date and, if the lines
+// below are still active, comment them out as part of that change and tell the owner.
+// Commenting out the NewYear import and <NewYear /> in this file is enough to remove
+// all of it from the build.
+//   - this file: the NewYear import and the <NewYear /> render (tagged [NEW YEAR])
+//   - src/components/NewYear.astro, src/styles/new-year.css
+//   - src/scripts/newyear.ts, src/scripts/newyear-sound.ts, src/scripts/newyear-synth.ts,
+//     src/scripts/newyear-timeline.ts, src/scripts/fireworks.ts
+//   - src/utils/newyear.ts (the window hours and date helpers)
+// Uncomment these lines again around Dec 26–30.
+// The runtime date check only hides it; commenting out is what removes it from the bundle.
 // ─────────────────────────────────────────────────────────────────────────────
 // This is the base layout designed for differen pages
 
@@ -29,6 +45,7 @@ import MobileDock from "@components/MobileDock.astro";
 import CommandPalette from "@components/CommandPalette.astro";
 import PixelStrip from "@components/PixelStrip.astro";
 import SeasonalSnow from "@components/SeasonalSnow.astro"; // [WINTER SEASON]
+import NewYear from "@components/NewYear.astro"; // [NEW YEAR]
 import BaseHead from "@components/BaseHead.astro";
 import { getSitePages, serializePageData } from "@utils/pageSearch";
 import { Agentation } from "agentation";
@@ -113,6 +130,10 @@ const isDev = import.meta.env.DEV;
   <body>
     <Header title={pageTitle} showNav={showNav} />
     <PixelStrip />
+    {
+      /* [NEW YEAR] Countdown, midnight show and greeting, Dec 31 6 PM to Jan 1 6 PM; see the [NEW YEAR] block at the top. */
+    }
+    <NewYear />
     <main>
       <slot />
     </main>

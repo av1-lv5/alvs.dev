@@ -2,14 +2,21 @@
 import { type CollectionEntry, getCollection, render } from "astro:content";
 import LabLayout from "@layouts/LabLayout.astro";
 
-const allComponents = import.meta.glob("/src/components/*.astro", {
-  eager: true,
-});
-const allSources = import.meta.glob("/src/components/*.astro", {
-  query: "?raw",
-  import: "default",
-  eager: true,
-});
+// [NEW YEAR] The glob skips NewYear.astro so the lab pages never bundle it, even when the Layout switch is off.
+const allComponents = import.meta.glob(
+  ["/src/components/*.astro", "!/src/components/NewYear.astro"],
+  {
+    eager: true,
+  },
+);
+const allSources = import.meta.glob(
+  ["/src/components/*.astro", "!/src/components/NewYear.astro"],
+  {
+    query: "?raw",
+    import: "default",
+    eager: true,
+  },
+);
 
 export async function getStaticPaths() {
   const entries = await getCollection("lab", ({ data }) => !data.isDraft);

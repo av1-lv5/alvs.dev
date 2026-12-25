@@ -1,0 +1,293 @@
+/*
+ * [NEW YEAR] The full-screen midnight stage and the wish. Loaded only while the
+ * New Year window is active, by the gate in src/components/NewYear.astro.
+ * Checklist: src/layouts/Layout.astro ([NEW YEAR] block).
+ */
+
+/* The stage is always a quiet night sky, in both themes, and fully opaque. */
+.nye-stage {
+  --year: min(20vh, 30vw);
+  /* The countdown's number is the hero: wide enough for "10" on a phone, tall enough for landscape. */
+  --count: min(34vh, 58vw);
+  position: fixed;
+  inset: 0;
+  z-index: 3000;
+  overflow: hidden;
+  background: radial-gradient(
+    ellipse 120% 90% at 50% 112%,
+    #101a2c 0%,
+    #0a1020 45%,
+    #06080e 80%
+  );
+  color: #f2f4f8;
+  user-select: none;
+}
+
+.nye-sky {
+  position: absolute;
+  inset: 0;
+}
+
+.nye-star {
+  position: absolute;
+  border-radius: 50%;
+  background: #f2f4f8;
+}
+
+.nye-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* Centre-anchored: the count, then the year, share one centre; the wish sits below it. */
+.nye-words {
+  position: absolute;
+  /* Lifted 10vh as one layer, so the count, year and wish move together. */
+  inset: -10vh 0 10vh;
+  pointer-events: none;
+}
+
+/* The countdown's numbers, one at a time on the clock's ticks. */
+.nye-count {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+  font-size: var(--count);
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  white-space: nowrap;
+  color: #f2f4f8;
+}
+
+.nye-year {
+  position: absolute;
+  /* Full width and centred by text-align, so the year and the wish share one centre line. */
+  left: 0;
+  right: 0;
+  top: 50%;
+  margin-top: -0.5em;
+  text-align: center;
+  font-size: var(--year);
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  color: #f2f4f8;
+  /* "pre" waits hidden for the last count; "old" is the year before the roll; "new" after it. */
+  opacity: 0;
+}
+
+.nye-year[data-state="old"] {
+  opacity: 0.86;
+}
+
+.nye-year[data-state="new"] {
+  opacity: 1;
+  transition: opacity 900ms ease-out;
+}
+
+.nye-digits {
+  display: flex;
+  justify-content: center;
+}
+
+.nye-digits .nye-digit {
+  display: block;
+  height: 1em;
+  overflow: hidden;
+}
+
+.nye-digits .nye-reel,
+.nye-digits .nye-reel > span {
+  display: block;
+}
+
+/* The wish sits in one reserved slot under the year, so the year never moves. */
+.nye-under {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(50% + var(--year) * 0.75);
+  text-align: center;
+}
+
+.nye-wish {
+  display: inline-block;
+  max-width: 100%;
+  font-size: clamp(1.25rem, 3.8vh, 2.1rem);
+  font-weight: 400;
+  line-height: 1.2;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  color: #f2f4f8;
+}
+
+/* Each letter waits hidden, then arrives blurred and risen. Starts when data-shown is set. */
+.nye-letter {
+  display: inline-block;
+  opacity: 0;
+  filter: blur(6px);
+  transform: translateY(0.25em);
+}
+
+.nye-wish[data-shown] .nye-letter {
+  animation-name: nye-letter-in;
+  animation-duration: 600ms;
+  animation-delay: calc(var(--i) * 40ms);
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  animation-fill-mode: both;
+}
+
+/* The digits carry one soft band of pink, lavender and sky blue in their own background.
+   Each digit's slice of the 40em gradient starts at its index times the digit advance
+   (0.582em), so the four digits read as one continuous light. */
+@supports ((-webkit-background-clip: text) or (background-clip: text)) {
+  .nye-year[data-state="new"] .nye-reel {
+    color: transparent;
+    background-image: linear-gradient(
+      90deg,
+      #f2f4f8 0%,
+      #f2f4f8 30%,
+      #f4b3d2 40%,
+      #cdbfff 50%,
+      #aed8ff 60%,
+      #f2f4f8 70%,
+      #f2f4f8 100%
+    );
+    background-size: 40em 100%;
+    background-repeat: no-repeat;
+    background-position: calc(-29.5em - var(--i) * 0.582em) 0;
+    -webkit-background-clip: text;
+    background-clip: text;
+  }
+}
+
+/* The band crosses in 5.6 s of each 8 s cycle, then rests off both edges, so the loop
+   never shows a jump. Letters use no background: their colour follows the same light,
+   each delayed by its place (--c) so it reaches them when it reaches the digits above. */
+.nye-stage[data-band] .nye-letter {
+  animation-name: nye-letter-in, nye-letter-light;
+  animation-duration: 600ms, 8s;
+  animation-delay:
+    calc(var(--i) * 40ms), calc((2.16 + var(--c) * 0.225) / 3.82 * 1s);
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1), linear;
+  animation-iteration-count: 1, infinite;
+  animation-fill-mode: both, none;
+}
+
+.nye-stage[data-band] .nye-year[data-state="new"] .nye-reel {
+  animation-name: nye-digit-light;
+  animation-duration: 8s;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+/* The gradient slides 21.4em in 5.6 s (3.82em per second). The band is off the row at
+   both ends, so the loop's jump is never seen. */
+@keyframes nye-digit-light {
+  from {
+    background-position: calc(-29.5em - var(--i) * 0.582em) 0;
+  }
+  70% {
+    background-position: calc(-8.1em - var(--i) * 0.582em) 0;
+  }
+  to {
+    background-position: calc(-8.1em - var(--i) * 0.582em) 0;
+  }
+}
+
+/* Colour seen at a letter over one 8 s cycle, from the same band: blue leads, then
+   lavender, then pink. Percentages are of 8 s. */
+@keyframes nye-letter-light {
+  0%,
+  1.6% {
+    color: #f2f4f8;
+  }
+  14.7% {
+    color: #aed8ff;
+  }
+  27.8% {
+    color: #cdbfff;
+  }
+  40.9% {
+    color: #f4b3d2;
+  }
+  54%,
+  100% {
+    color: #f2f4f8;
+  }
+}
+
+@keyframes nye-letter-in {
+  from {
+    opacity: 0;
+    filter: blur(6px);
+    transform: translateY(0.25em);
+  }
+  to {
+    opacity: 1;
+    filter: none;
+    transform: none;
+  }
+}
+
+/* Icon only: no box until hover, with a 44px target. */
+.nye-stage-sound {
+  position: absolute;
+  top: calc(1rem + env(safe-area-inset-top));
+  right: 1rem;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin: 0;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: none;
+  color: #a4adbd;
+  cursor: pointer;
+  transition:
+    color 160ms ease,
+    border-color 160ms ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .nye-stage-sound:hover {
+    color: #f2f4f8;
+    border-color: rgba(242, 244, 248, 0.18);
+  }
+}
+
+.nye-stage-sound:focus-visible {
+  outline: 2px solid #f2f4f8;
+  outline-offset: 3px;
+}
+
+.nye-stage-sound:not([data-on]) .nye-icon-on,
+.nye-stage-sound[data-on] .nye-icon-off {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nye-wish[data-shown] .nye-letter,
+  .nye-stage[data-band] .nye-letter,
+  .nye-stage[data-band] .nye-year[data-state="new"] .nye-reel {
+    animation: none;
+  }
+
+  .nye-letter {
+    opacity: 1;
+    filter: none;
+    transform: none;
+  }
+
+  .nye-year[data-state="new"] {
+    transition: none;
+  }
+}

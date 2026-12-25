@@ -1,0 +1,332 @@
+---
+// [NEW YEAR] The New Year pill under the header (Dec 31 6 PM to Jan 1 6 PM, local time)
+// and the full-screen midnight stage. Rendered by Layout.astro. Checklist:
+// src/layouts/Layout.astro ([NEW YEAR] block). Stage styles: src/styles/new-year.css.
+import { Icon } from "astro-icon/components";
+import { NEW_YEAR_END_HOUR, NEW_YEAR_START_HOUR } from "@utils/newyear";
+
+// A fixed set of stars, so the sky looks the same on every visit.
+let seed = 7;
+const random = () => {
+  seed = (seed * 16807) % 2147483647;
+  return seed / 2147483647;
+};
+// Most stars are faint; every ninth is brighter, so the sky has some depth.
+const stars = Array.from({ length: 66 }, (_, i) => {
+  const bright = i % 9 === 0;
+  return {
+    x: random() * 100,
+    y: random() * 100,
+    size: bright ? 1.8 + random() * 0.8 : 1 + random() * 1.1,
+    alpha: bright ? 0.75 + random() * 0.25 : 0.2 + random() * 0.4,
+  };
+});
+
+// The mark: eight short rays in the soft string-light colours, drawn around a centre.
+const rays = [
+  { angle: 0, color: "#3ddca0" },
+  { angle: 45, color: "#4ea8ff" },
+  { angle: 90, color: "#9d7bff" },
+  { angle: 135, color: "#ff6b7a" },
+  { angle: 180, color: "#3ddca0" },
+  { angle: 225, color: "#4ea8ff" },
+  { angle: 270, color: "#9d7bff" },
+  { angle: 315, color: "#ff6b7a" },
+].map(({ angle, color }) => {
+  const rad = (angle * Math.PI) / 180;
+  const cos = Math.cos(rad);
+  const sin = Math.sin(rad);
+  return {
+    color,
+    x1: (8 + 3.6 * cos).toFixed(2),
+    y1: (8 + 3.6 * sin).toFixed(2),
+    x2: (8 + 6.2 * cos).toFixed(2),
+    y2: (8 + 6.2 * sin).toFixed(2),
+    // How far the ray moves outward on hover, in CSS pixels.
+    dx: (cos * 1.2).toFixed(2),
+    dy: (sin * 1.2).toFixed(2),
+  };
+});
+// The wish, letter by letter; spaces keep their width with a non-breaking space.
+const WISH_LETTERS = [..."Happy New Year"];
+// Each letter's centre from the middle of the wish, in wish em (measured in Chromium).
+// The letters' colour timing uses it so the light reaches each letter in step with the digits.
+const WISH_CENTRE = [
+  -3.614, -2.962, -2.369, -1.754, -1.168, -0.755, -0.238, 0.434, 1.144, 1.699,
+  2.132, 2.72, 3.296, 3.781,
+];
+---
+
+<aside id="new-year" class="new-year" aria-label="New Year" hidden>
+  <div class="nye-pill nye-eve" role="timer">
+    <span data-nye-year></span> in <span class="nye-clock" data-nye-clock
+      >00:00:00</span
+    >
+  </div>
+  <button
+    type="button"
+    class="nye-pill nye-day"
+    data-nye-replay
+    aria-label="Happy New Year, play the fireworks"
+  >
+    <svg
+      class="nye-mark"
+      viewBox="0 0 16 16"
+      aria-hidden="true"
+      focusable="false"
+    >
+      {
+        rays.map(({ color, x1, y1, x2, y2, dx, dy }) => (
+          <g class="nye-ray" style={`--dx:${dx}px;--dy:${dy}px`}>
+            <line x1={x1} y1={y1} x2={x2} y2={y2} stroke={color} />
+          </g>
+        ))
+      }
+    </svg>
+    <span>Happy New Year</span>
+  </button>
+</aside>
+
+<div id="new-year-stage" class="nye-stage" hidden>
+  <div class="nye-sky" aria-hidden="true">
+    {
+      stars.map((star) => (
+        <span
+          class="nye-star"
+          style={`left:${star.x.toFixed(2)}%;top:${star.y.toFixed(2)}%;width:${star.size.toFixed(2)}px;height:${star.size.toFixed(2)}px;opacity:${star.alpha.toFixed(2)}`}
+        />
+      ))
+    }
+  </div>
+  <canvas class="nye-canvas" aria-hidden="true"></canvas>
+  <div class="nye-words" aria-hidden="true" data-nye-words>
+    <div class="nye-count" data-nye-count hidden></div>
+    <div class="nye-year" data-nye-big data-state="pre">
+      <span class="nye-digits" data-nye-digits></span>
+    </div>
+    <div class="nye-under">
+      <div class="nye-wish" data-nye-wish>
+        <span class="nye-sr-only">Happy New Year</span>
+        <span aria-hidden="true"
+          >{
+            WISH_LETTERS.map((letter, i) => (
+              <span class="nye-letter" style={`--i:${i};--c:${WISH_CENTRE[i]}`}>
+                {letter === " " ? "\u00a0" : letter}
+              </span>
+            ))
+          }</span
+        >
+      </div>
+    </div>
+  </div>
+  <button
+    type="button"
+    class="nye-stage-sound"
+    data-nye-sound
+    aria-keyshortcuts="m"
+  >
+    <Icon name="lucide:volume-2" class="nye-icon-on" size={18} />
+    <Icon name="lucide:volume-x" class="nye-icon-off" size={18} />
+    <span class="nye-sr-only" data-nye-sound-label>Turn on sound</span>
+  </button>
+</div>
+<p class="nye-sr" role="status" aria-live="polite" data-nye-live></p>
+
+{
+  /* Runs before first paint so the pill never pops in and shifts the page. Same window as newyear.ts: the hours come from utils/newyear.ts. */
+}
+<script
+  is:inline
+  define:vars={{ startHour: NEW_YEAR_START_HOUR, endHour: NEW_YEAR_END_HOUR }}
+>
+  (function () {
+    var strip = document.getElementById("new-year");
+    var now = new Date();
+    var month = now.getMonth();
+    var date = now.getDate();
+    var hour = now.getHours();
+    var eve = month === 11 && date === 31 && hour >= startHour;
+    var day = month === 0 && date === 1 && hour < endHour;
+    if (!eve && !day) return;
+
+    strip.dataset.mode = eve ? "eve" : "day";
+    strip.querySelectorAll("[data-nye-year]").forEach(function (el) {
+      el.textContent = String(now.getFullYear() + (eve ? 1 : 0));
+    });
+    if (eve) {
+      var left = new Date(now.getFullYear() + 1, 0, 1).getTime() - now;
+      var total = Math.ceil(left / 1000);
+      strip.querySelector("[data-nye-clock]").textContent = [
+        Math.floor(total / 3600),
+        Math.floor((total % 3600) / 60),
+        total % 60,
+      ]
+        .map(function (value) {
+          return String(value).padStart(2, "0");
+        })
+        .join(":");
+    }
+    strip.hidden = false;
+  })();
+</script>
+
+<script>
+  import { getNewYearWindow } from "@utils/newyear";
+  // A URL, not an import: the stage styles stay out of every page's own stylesheet.
+  import newYearStyles from "../styles/new-year.css?url";
+
+  // [NEW YEAR] Only this check runs outside the window. The controller, its sound,
+  // its fireworks and the stage styles load when the window opens or when an open page reaches it.
+  const DAY_MS = 24 * 60 * 60 * 1000;
+  let loading: Promise<void> | null = null;
+  let timer = 0;
+
+  function loadStyles() {
+    return new Promise<void>((resolve) => {
+      const link = document.createElement("link");
+      link.rel = "stylesheet";
+      link.href = newYearStyles;
+      link.onload = () => resolve();
+      link.onerror = () => resolve();
+      document.head.append(link);
+    });
+  }
+
+  function load() {
+    loading ??= Promise.all([loadStyles(), import("../scripts/newyear")]).then(
+      ([, controller]) => controller.initNewYear(),
+    );
+    return loading;
+  }
+
+  function check() {
+    window.clearTimeout(timer);
+    const now = Date.now();
+    const { start, end } = getNewYearWindow(new Date(now));
+    if (now >= start && now < end) {
+      void load();
+    } else if (now < start && start - now < DAY_MS) {
+      // Only one timer, and only when the start is less than a day away.
+      timer = window.setTimeout(check, start - now);
+    }
+  }
+
+  check();
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) check();
+  });
+  window.addEventListener("pageshow", check);
+</script>
+
+<style>
+  /* The seasonal note: a small pill under the header, never a heading. */
+  .new-year {
+    display: flex;
+    justify-content: center;
+    padding: 1.25rem 0 0.5rem;
+  }
+
+  [hidden] {
+    display: none !important;
+  }
+
+  .nye-pill {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    height: 32px;
+    margin: 0;
+    padding: 0 0.85rem;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background: var(--bg-soft);
+    color: var(--text-muted);
+    font: inherit;
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .nye-clock {
+    display: inline-block;
+    min-width: 8ch;
+    text-align: left;
+  }
+
+  .new-year[data-mode="eve"] .nye-day,
+  .new-year[data-mode="day"] .nye-eve {
+    display: none;
+  }
+
+  .nye-day {
+    cursor: pointer;
+    transition:
+      color 160ms ease,
+      border-color 160ms ease;
+  }
+
+  .nye-day:hover,
+  .nye-day:focus-visible {
+    color: var(--text);
+  }
+
+  .nye-day:focus-visible {
+    outline: 2px solid var(--text-muted);
+    outline-offset: 3px;
+  }
+
+  /* On touch, the pill keeps its 32px look but a 44px target. */
+  @media (pointer: coarse) {
+    .nye-pill::after {
+      content: "";
+      position: absolute;
+      inset: -6px -4px;
+    }
+  }
+
+  .nye-mark {
+    flex: none;
+    width: 14px;
+    height: 14px;
+    overflow: visible;
+  }
+
+  .nye-mark line {
+    stroke-width: 1.4;
+    stroke-linecap: round;
+  }
+
+  .nye-ray {
+    transition: transform 300ms cubic-bezier(0.23, 1, 0.32, 1);
+  }
+
+  .nye-day:hover .nye-ray,
+  .nye-day:focus-visible .nye-ray {
+    transform: translate(var(--dx), var(--dy));
+  }
+
+  .nye-sr-only,
+  .nye-sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .nye-ray,
+    .nye-day:hover .nye-ray,
+    .nye-day:focus-visible .nye-ray {
+      transition: none;
+      transform: none;
+    }
+  }
+</style>
