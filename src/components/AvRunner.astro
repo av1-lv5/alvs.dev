@@ -18,6 +18,14 @@ import { Icon } from "astro-icon/components";
       >Click or press Space to play</span
     >
   </div>
+  <div class="av-runner-over" id="av-runner-over" aria-hidden="true">
+    <span class="av-runner-best" id="av-runner-best"></span>
+    <span class="av-runner-new-best">New best</span>
+    <div class="av-runner-final">
+      <span id="av-runner-final">0</span><span class="av-runner-unit">m</span>
+    </div>
+    <span class="av-runner-retry">Retry</span>
+  </div>
   <span class="av-runner-sr" id="av-runner-instructions"
     >Jump over obstacles. Press Space or Enter, or tap to jump. Press again
     quickly to double jump.</span
@@ -59,6 +67,9 @@ import { Icon } from "astro-icon/components";
   const hintEl = document.getElementById("av-runner-hint")!;
   const scoreEl = document.getElementById("av-runner-score")!;
   const resultEl = document.getElementById("av-runner-result")!;
+  const overEl = document.getElementById("av-runner-over")!;
+  const finalEl = document.getElementById("av-runner-final")!;
+  const overBestEl = document.getElementById("av-runner-best")!;
   const statusEl = document.getElementById("av-runner-status")!;
   const playBtn = document.getElementById(
     "av-runner-play",
@@ -95,6 +106,7 @@ import { Icon } from "astro-icon/components";
   const OBSTACLE_MIN_GAP = 180;
   const OBSTACLE_MAX_GAP = 320;
   const DOUBLE_JUMP_WINDOW = 300;
+  const REPLAY_DELAY = 400;
 
   let colors = {
     bg: "hsl(40, 20%, 98%)",
@@ -130,6 +142,13 @@ import { Icon } from "astro-icon/components";
 
   type GameState = "idle" | "running" | "gameover";
   let state: GameState = "idle";
+  container.dataset.state = state;
+
+  function setState(next: GameState) {
+    state = next;
+    container.dataset.state = next;
+  }
+
   let score = 0;
   let bestScore = Math.max(
     0,
@@ -149,6 +168,7 @@ import { Icon } from "astro-icon/components";
   let spinAngle = 0;
   let lastJumpTime = 0;
   let bufferedJumpUntil = 0;
+  let gameOverAt = 0;
   let bobOffset = 0;
 
   // Obstacles
@@ -598,9 +618,28 @@ import { Icon } from "astro-icon/components";
     }
   }
 
+  let countId = 0;
+
+  /** Rolls the result up from 0 to the final distance. */
+  function countUp(total: number) {
+    cancelAnimationFrame(countId);
+    if (reducedMotion.matches) {
+      finalEl.textContent = String(total);
+      return;
+    }
+    const start = performance.now();
+    const step = (now: number) => {
+      const t = Math.min(1, Math.max(0, (now - start) / 600));
+      finalEl.textContent = String(Math.round(total * (1 - (1 - t) ** 3)));
+      if (t < 1) countId = requestAnimationFrame(step);
+    };
+    finalEl.textContent = "0";
+    countId = requestAnimationFrame(step);
+  }
+
   function handleInput() {
     if (state === "idle") {
-      state = "running";
+      setState("running");
       reset();
       hintEl.textContent = touchHint.matches
         ? "Tap to jump · tap twice to double jump"
@@ -610,7 +649,9 @@ import { Icon } from "astro-icon/components";
       return;
     }
     if (state === "gameover") {
-      state = "running";
+      // A jump pressed just as the run ends must not skip the result.
+      if (performance.now() - gameOverAt < REPLAY_DELAY) return;
+      setState("running");
       reset();
       hintEl.textContent = touchHint.matches
         ? "Tap to jump · tap twice to double jump"
@@ -729,7 +770,8 @@ import { Icon } from "astro-icon/components";
         pTop < oBottom
       ) {
         // Game over
-        state = "gameover";
+        setState("gameover");
+        gameOverAt = performance.now();
         spawnDeathParticles();
         const newBest = score > bestScore;
         if (newBest) synthBest();
@@ -738,11 +780,9 @@ import { Icon } from "astro-icon/components";
           bestScore = score;
           storage.set("av-runner-best", String(bestScore));
         }
-        resultEl.textContent = newBest ? "New best!" : "Nice run";
-        scoreEl.textContent = `${score} m · best ${bestScore} m`;
-        hintEl.textContent = touchHint.matches
-          ? "Tap to play again"
-          : "Click or press Space to play again";
+        overEl.classList.toggle("is-best", newBest);
+        countUp(score);
+        overBestEl.textContent = `best ${bestScore} m`;
         playBtn.setAttribute("aria-label", "Play AV Runner again");
         statusEl.textContent = `${newBest ? "New best! " : "Nice run. "}${score} meters. Best: ${bestScore} meters. Play again?`;
         break;
@@ -939,6 +979,24 @@ import { Icon } from "astro-icon/components";
 
   // Input
 
+  // Browsers turn :focus-visible on at any key press, so playing with Space
+  // would light up the ring. Show it only when focus arrives by keyboard, and
+  // drop it once play starts.
+  let windowBlurred = false;
+  const setFocusRing = (on: boolean) =>
+    playBtn.classList.toggle("has-ring", on);
+
+  playBtn.addEventListener("focus", () => {
+    // Returning to the tab refocuses the button without any navigation.
+    if (!windowBlurred) setFocusRing(playBtn.matches(":focus-visible"));
+    windowBlurred = false;
+  });
+  playBtn.addEventListener("blur", () => {
+    windowBlurred = document.activeElement === playBtn;
+    if (!windowBlurred) setFocusRing(false);
+  });
+  playBtn.addEventListener("pointerdown", () => setFocusRing(false));
+
   playBtn.addEventListener("click", () => {
     handleInput();
     syncAnimation();
@@ -947,6 +1005,7 @@ import { Icon } from "astro-icon/components";
     if (e.code === "Space" || e.code === "Enter") {
       e.preventDefault();
       if (e.repeat) return;
+      setFocusRing(false);
       handleInput();
       syncAnimation();
     }
@@ -1004,6 +1063,10 @@ import { Icon } from "astro-icon/components";
   /* The player clips its overflow, so the site ring has to sit inside the
      canvas instead of outside it. */
   .av-runner-play:focus-visible {
+    outline: none !important;
+  }
+
+  .av-runner-play:global(.has-ring) {
     outline: var(--focus-ring) !important;
     outline-offset: -3px !important;
   }
@@ -1059,6 +1122,167 @@ import { Icon } from "astro-icon/components";
     font-size: 0.75rem;
     line-height: 16px;
     color: var(--text-light);
+  }
+
+  .av-runner-over {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: var(--bg-translucent);
+    -webkit-backdrop-filter: blur(5px);
+    backdrop-filter: blur(5px);
+    font-family: var(--mono);
+    font-variant-numeric: tabular-nums;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition:
+      opacity 150ms ease,
+      visibility 0s linear 150ms;
+  }
+
+  /* Rays only mark a new best. */
+  .av-runner-over.is-best::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: repeating-conic-gradient(
+      from 5deg,
+      var(--border) 0 10deg,
+      transparent 10deg 20deg
+    );
+    opacity: 0.6;
+  }
+
+  .av-runner[data-state="gameover"] .av-runner-over {
+    opacity: 1;
+    visibility: visible;
+    transition: opacity 200ms ease 120ms;
+  }
+
+  .av-runner-top,
+  .av-runner-hud {
+    transition:
+      opacity 150ms ease,
+      visibility 0s linear 0s;
+  }
+
+  .av-runner[data-state="gameover"] .av-runner-top,
+  .av-runner[data-state="gameover"] .av-runner-hud {
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      opacity 150ms ease,
+      visibility 0s linear 150ms;
+  }
+
+  .av-runner-new-best {
+    display: none;
+    margin-bottom: 8px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 14px;
+    color: var(--accent);
+  }
+
+  .av-runner-over.is-best .av-runner-new-best {
+    display: block;
+  }
+
+  /* The unit hangs outside the box so the digits stay optically centered. */
+  .av-runner-final {
+    position: relative;
+    font-size: 2.5rem;
+    font-weight: 600;
+    line-height: 1;
+    letter-spacing: -0.04em;
+    color: var(--text);
+  }
+
+  .av-runner-unit {
+    position: absolute;
+    bottom: 0.25em;
+    left: 100%;
+    margin-left: 4px;
+    font-size: 0.8rem;
+    font-weight: 400;
+    letter-spacing: 0;
+    color: var(--text-light);
+  }
+
+  .av-runner-best {
+    position: absolute;
+    top: 14px;
+    left: 16px;
+    font-size: 0.7rem;
+    line-height: 16px;
+    color: var(--text-light);
+  }
+
+  /* Visual only: the play button underneath covers the whole game. */
+  .av-runner-retry {
+    margin: 14px 0 4px;
+    padding: 0 34px;
+    border-radius: var(--radius);
+    background: var(--accent);
+    box-shadow: 0 4px 0 var(--border);
+    color: var(--bg);
+    font-size: 0.9rem;
+    font-weight: 600;
+    line-height: 38px;
+    transition:
+      background-color 150ms ease,
+      box-shadow 80ms ease,
+      transform 80ms ease;
+  }
+
+  .av-runner-play:active ~ .av-runner-over .av-runner-retry {
+    box-shadow: 0 1px 0 var(--border);
+    transform: translateY(3px);
+  }
+
+  /* The overlay would blur the ring around the game, so Retry carries it. */
+  .av-runner[data-state="gameover"] .av-runner-play:global(.has-ring) {
+    outline: none !important;
+  }
+
+  .av-runner-play:global(.has-ring) ~ .av-runner-over .av-runner-retry {
+    outline: var(--focus-ring);
+    outline-offset: 6px;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .av-runner-play:hover ~ .av-runner-over .av-runner-retry {
+      background: var(--accent-hover);
+    }
+  }
+
+  @media (max-width: 768px) {
+    .av-runner-new-best {
+      margin-bottom: 4px;
+    }
+
+    .av-runner-final {
+      font-size: 2rem;
+    }
+
+    .av-runner-retry {
+      margin-top: 10px;
+      line-height: 34px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .av-runner .av-runner-over,
+    .av-runner .av-runner-top,
+    .av-runner .av-runner-hud,
+    .av-runner .av-runner-retry {
+      transition: none !important;
+    }
   }
 
   .av-runner-mute {
