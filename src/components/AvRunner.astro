@@ -107,6 +107,7 @@ import { Icon } from "astro-icon/components";
   const OBSTACLE_MAX_GAP = 320;
   const DOUBLE_JUMP_WINDOW = 300;
   const REPLAY_DELAY = 400;
+  const GAMEOVER_RESET_DELAY = 30_000;
 
   let colors = {
     bg: "hsl(40, 20%, 98%)",
@@ -579,6 +580,7 @@ import { Icon } from "astro-icon/components";
   // Game Logic
 
   function reset() {
+    cancelAnimationFrame(countId);
     score = 0;
     distance = 0;
     speed = BASE_SPEED;
@@ -597,6 +599,54 @@ import { Icon } from "astro-icon/components";
     bufferedJumpUntil = 0;
     resultEl.textContent = "";
     scoreEl.textContent = "0 m";
+  }
+
+  // Return the game to the same view as a fresh page load without navigating.
+  function resetToIdle() {
+    clearResetTimer();
+    reset();
+    setState("idle");
+    overEl.classList.remove("is-best");
+    hintEl.textContent = touchHint.matches
+      ? "Tap to play"
+      : "Click to play · Tab + Space";
+    scoreEl.textContent = bestScore > 0 ? `best ${bestScore} m` : "";
+    playBtn.setAttribute("aria-label", "Play AV Runner");
+    setFocusRing(false);
+    statusEl.textContent = "";
+    syncAnimation();
+  }
+
+  let resetTimer = 0;
+  let resetRemaining = GAMEOVER_RESET_DELAY;
+  let resetStartedAt = 0;
+
+  function clearResetTimer() {
+    window.clearTimeout(resetTimer);
+    resetTimer = 0;
+    resetRemaining = GAMEOVER_RESET_DELAY;
+  }
+
+  // Pause the countdown while the game is off screen or the tab is hidden.
+  function pauseResetTimer() {
+    if (!resetTimer) return;
+    window.clearTimeout(resetTimer);
+    resetTimer = 0;
+    resetRemaining = Math.max(
+      0,
+      resetRemaining - (performance.now() - resetStartedAt),
+    );
+  }
+
+  function startResetTimer() {
+    if (resetTimer || state !== "gameover" || !visible || document.hidden)
+      return;
+    resetStartedAt = performance.now();
+    resetTimer = window.setTimeout(() => {
+      resetTimer = 0;
+      resetRemaining = GAMEOVER_RESET_DELAY;
+      if (state === "gameover") resetToIdle();
+    }, resetRemaining);
   }
 
   function jump() {
@@ -651,6 +701,7 @@ import { Icon } from "astro-icon/components";
     if (state === "gameover") {
       // A jump pressed just as the run ends must not skip the result.
       if (performance.now() - gameOverAt < REPLAY_DELAY) return;
+      clearResetTimer();
       setState("running");
       reset();
       hintEl.textContent = touchHint.matches
@@ -772,6 +823,8 @@ import { Icon } from "astro-icon/components";
         // Game over
         setState("gameover");
         gameOverAt = performance.now();
+        clearResetTimer();
+        startResetTimer();
         spawnDeathParticles();
         const newBest = score > bestScore;
         if (newBest) synthBest();
@@ -969,12 +1022,25 @@ import { Icon } from "astro-icon/components";
       animId = requestAnimationFrame(loop);
     }
   }
+  function handleVisibilityChange() {
+    syncAnimation();
+    if (state !== "gameover") return;
+    if (!visible) {
+      // Leaving the footer resets the result so it is fresh when seen again.
+      clearResetTimer();
+      resetToIdle();
+    } else if (document.hidden) {
+      pauseResetTimer();
+    } else {
+      startResetTimer();
+    }
+  }
   const visibilityObserver = new IntersectionObserver(([entry]) => {
     visible = entry.isIntersecting;
-    syncAnimation();
+    handleVisibilityChange();
   });
   visibilityObserver.observe(container);
-  document.addEventListener("visibilitychange", syncAnimation);
+  document.addEventListener("visibilitychange", handleVisibilityChange);
   reducedMotion.addEventListener("change", syncAnimation);
 
   // Input
